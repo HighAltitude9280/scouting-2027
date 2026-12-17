@@ -4,9 +4,11 @@
 //! paper template. Every module here is pure (no browser, no clock): callers pass ids and time.
 
 pub mod analysis;
+pub mod board;
 pub mod codec;
 pub mod csv;
 pub mod ftcscout;
+pub mod picklist;
 pub mod qr;
 pub mod records;
 pub mod schema;

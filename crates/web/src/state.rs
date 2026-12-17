@@ -34,6 +34,8 @@ pub struct AppState {
     pub sync: RwSignal<SyncStatus>,
     /// Sync server URL and team key, loaded at start.
     pub sync_cfg: RwSignal<(String, String)>,
+    /// Bumps when board ops or picklists arrive from other devices.
+    pub remote_rev: RwSignal<u32>,
 }
 
 impl AppState {
@@ -47,6 +49,7 @@ impl AppState {
             online: RwSignal::new(browser::online()),
             sync: RwSignal::new(SyncStatus::Off),
             sync_cfg: RwSignal::new((String::new(), String::new())),
+            remote_rev: RwSignal::new(0),
         }
     }
 }

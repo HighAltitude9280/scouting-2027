@@ -56,3 +56,29 @@ test('a wrong team key is reported and nothing is lost', async ({ page }) => {
   await page.getByTestId('save-sync').click();
   await expect(page.getByTestId('sync-status')).toContainText('la clave del equipo no es correcta', { timeout: 15_000 });
 });
+
+test('a board drawn on one iPad shows on the other, and the picklist too', async ({ browser }) => {
+  const a = await (await browser.newContext()).newPage();
+  const b = await (await browser.newContext()).newPage();
+  await connect(a);
+  await connect(b);
+  const match = `Q${Math.floor(Math.random() * 900) + 100}`;
+  for (const p of [a, b]) {
+    await p.getByTestId('tab-board').click();
+    await p.getByTestId('board-match').fill(match);
+    await p.getByTestId('board-match').press('Enter');
+    await p.getByTestId('board-match').blur();
+  }
+  for (const [i, t] of ['26333', '22572', '24094', '22322'].entries()) await a.getByTestId(`board-team-${i}`).fill(t);
+  await a.getByTestId('board-teams-save').click();
+  await a.getByTestId('mode-draw').click();
+  const box = (await a.getByTestId('board-canvas').boundingBox())!;
+  await a.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.2);
+  await a.mouse.down();
+  await a.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.3, { steps: 15 });
+  await a.mouse.up();
+  await expect(a.getByTestId('sync-status')).toContainText('Sincronizado', { timeout: 15_000 });
+
+  await expect(b.getByTestId('robot-26333')).toBeVisible({ timeout: 20_000 });
+  await expect.poll(async () => JSON.parse(await b.evaluate(() => (window as any).wasmBindings.boardState())).strokes, { timeout: 20_000 }).toBe(1);
+});

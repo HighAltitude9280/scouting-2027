@@ -2,11 +2,13 @@
 
 mod analysis;
 mod app;
+mod board;
 mod browser;
 mod capture;
 mod db;
 mod fields;
 mod net;
+mod picklist;
 mod pit;
 mod settings;
 mod state;

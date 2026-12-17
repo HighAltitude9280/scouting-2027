@@ -124,7 +124,7 @@ pub async fn config() -> (String, String) {
     (meta("url").await.unwrap_or_else(|| DEFAULT_API.to_string()), meta("key").await.unwrap_or_default())
 }
 
-async fn device_id() -> String {
+pub async fn device_id() -> String {
     if let Some(d) = meta::<String>("device").await {
         return d;
     }
@@ -138,6 +138,21 @@ pub async fn enqueue(s: AppState, change: Change) {
     let _ = put("outbox", &outbox_key(&change), &to_js(&change)).await;
     refresh_status(s).await;
     KICK.with(|k| k.set(true));
+}
+
+/// Saves a shared row made here (board op, picklist) and queues it.
+pub async fn put_shared(s: AppState, change: Change) {
+    let _ = put("remote", &outbox_key(&change), &to_js(&change)).await;
+    enqueue(s, change).await;
+}
+
+/// Shared rows of one kind, as stored on this device (own and others').
+pub async fn shared(kind: Kind) -> Vec<Change> {
+    all("remote").await.iter().filter_map(from_js::<Change>).filter(|c| c.kind == kind).collect()
+}
+
+pub async fn shared_one(kind: Kind, key: &str) -> Option<Change> {
+    get("remote", &format!("{}:{key}", kind.as_str())).await.and_then(|v| from_js(&v))
 }
 
 pub fn match_change(r: &MatchRecord) -> Change {
@@ -298,8 +313,18 @@ async fn apply(s: AppState, changes: &[Change]) {
     // Synced records already live on the server: nothing left to export.
     let ids: Vec<String> = in_matches.iter().map(|r| r.record_id.clone()).collect();
     let _ = db::mark_exported(&ids, &browser::iso_now()).await;
+    let mut shared = false;
     for c in changes.iter().filter(|c| !matches!(c.kind, Kind::Match | Kind::Pit)) {
-        let _ = put("remote", &outbox_key(c), &to_js(c)).await;
+        let keep = match (c.kind, shared_one(c.kind, &c.key).await) {
+            (Kind::Picklist, Some(old)) => c.updated_at > old.updated_at,
+            _ => true,
+        };
+        if keep {
+            let _ = put("remote", &outbox_key(c), &to_js(c)).await;
+            shared = true;
+        }
     }
-    let _ = s;
+    if shared {
+        s.remote_rev.update(|n| *n += 1);
+    }
 }

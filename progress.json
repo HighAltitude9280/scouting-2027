@@ -10,8 +10,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T02:40:23Z",
-      "commit": "e73dea1+changes"
+      "verified_at": "2026-12-17T03:10:26Z",
+      "commit": "3ff7c93+changes"
     },
     {
       "key": "P2-CAPTURA",
@@ -22,8 +22,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T02:40:23Z",
-      "commit": "e73dea1+changes"
+      "verified_at": "2026-12-17T03:10:26Z",
+      "commit": "3ff7c93+changes"
     },
     {
       "key": "P3-OFFLINE",
@@ -34,8 +34,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T02:40:23Z",
-      "commit": "e73dea1+changes"
+      "verified_at": "2026-12-17T03:10:26Z",
+      "commit": "3ff7c93+changes"
     },
     {
       "key": "P4-TRANSFERENCIA",
@@ -47,8 +47,8 @@
       ],
       "note": "La lectura con la cámara del iPad no está probada en un iPad real: se prueba con imágenes QR generadas y jsQR",
       "passes": true,
-      "verified_at": "2026-12-17T02:40:23Z",
-      "commit": "e73dea1+changes"
+      "verified_at": "2026-12-17T03:10:26Z",
+      "commit": "3ff7c93+changes"
     },
     {
       "key": "P5-PIT",
@@ -59,8 +59,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T02:40:23Z",
-      "commit": "e73dea1+changes"
+      "verified_at": "2026-12-17T03:10:26Z",
+      "commit": "3ff7c93+changes"
     },
     {
       "key": "P6-FTCSCOUT",
@@ -72,8 +72,8 @@
       ],
       "note": "La prueba en vivo necesita red hacia api.ftcscout.org",
       "passes": true,
-      "verified_at": "2026-12-17T02:40:23Z",
-      "commit": "e73dea1+changes"
+      "verified_at": "2026-12-17T03:10:26Z",
+      "commit": "3ff7c93+changes"
     },
     {
       "key": "P7-ANALISIS",
@@ -85,8 +85,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T02:40:23Z",
-      "commit": "e73dea1+changes"
+      "verified_at": "2026-12-17T03:10:26Z",
+      "commit": "3ff7c93+changes"
     },
     {
       "key": "P8-PAGES",
@@ -97,8 +97,8 @@
       ],
       "note": "Publicada el 16-dic. Probada en Chromium contra el sitio real (FTCScout en vivo y reapertura sin red); falta abrirla en un iPad con Safari",
       "passes": true,
-      "verified_at": "2026-12-17T02:40:23Z",
-      "commit": "e73dea1+changes"
+      "verified_at": "2026-12-17T03:10:26Z",
+      "commit": "3ff7c93+changes"
     },
     {
       "key": "R1-CORE",
@@ -110,8 +110,8 @@
       ],
       "note": "44 casos pasados 1 a 1 desde Vitest más 4 nuevos (QR de JS a Rust, celdas del CSV iguales a JS, esquema idéntico, fechas ISO). Las pruebas de IndexedDB (4) y de QR como imagen (2) son de la capa web y entran en F2",
       "passes": true,
-      "verified_at": "2026-12-17T02:40:23Z",
-      "commit": "e73dea1+changes"
+      "verified_at": "2026-12-17T03:10:26Z",
+      "commit": "3ff7c93+changes"
     },
     {
       "key": "R2-WEB",
@@ -123,12 +123,12 @@
       ],
       "note": "El QR se lee con rqrr en Rust; la cámara del iPad real no está probada. Velocidad en iPad: pendiente F5.",
       "passes": true,
-      "verified_at": "2026-12-17T02:40:23Z",
-      "commit": "e73dea1+changes"
+      "verified_at": "2026-12-17T03:10:26Z",
+      "commit": "3ff7c93+changes"
     },
     {
       "key": "R3-API",
-      "title": "Servidor del equipo (Worker en Rust + D1): sin clave 401; un registro capturado en un iPad aparece en el otro; sin red queda pendiente y sube al volver; gana el más nuevo; el board solo crece",
+      "title": "Servidor del equipo (Worker en Rust + D1): sin clave 401; un registro capturado en un iPad aparece en el otro; sin red queda pendiente y sube al volver; gana el más nuevo; el board solo crece y se ve en el otro iPad",
       "state": "done",
       "verify": [
         "cargo test -p scouting-core --test sync",
@@ -136,8 +136,21 @@
       ],
       "note": "Probado contra wrangler dev con D1 local. Contra el Worker de producción (17-dic): TEAM_KEY puesta, e2e de sync 2/2 con dos navegadores; los 2 registros de prueba se borraron de D1.",
       "passes": true,
-      "verified_at": "2026-12-17T02:40:23Z",
-      "commit": "e73dea1+changes"
+      "verified_at": "2026-12-17T03:10:26Z",
+      "commit": "3ff7c93+changes"
+    },
+    {
+      "key": "R4-BOARD",
+      "title": "Board de estrategia por partido (3 fases; Trazar, Reubicar, Dibujar; Deshacer, Rehacer, Borrar, Bandeja, Reiniciar, Ampliar; CELL ARRIBA/ABAJO; tarjetas y resultado tentativo) que se guarda solo y se sincroniza; picklist ordenable y compartida",
+      "state": "done",
+      "verify": [
+        "cargo test -p scouting-core --test board",
+        "npx playwright test --config playwright.v2.config.ts --trace off e2e/board.spec.ts"
+      ],
+      "note": "El sync del board y de la picklist entre dos navegadores está en R3 (tools/api_test.sh). La meta de 60 fps se mide en Chromium como guía (dibujo p95 0.2 ms, cuadro p95 16.7 ms); falta medirla en un iPad real (F5).",
+      "passes": true,
+      "verified_at": "2026-12-17T03:10:26Z",
+      "commit": "3ff7c93+changes"
     }
   ]
 }

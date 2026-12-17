@@ -4,6 +4,8 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 
 use crate::analysis::AnalysisView;
+use crate::board::BoardView;
+use crate::picklist::PicklistView;
 use crate::capture::CaptureView;
 use crate::pit::PitView;
 use crate::settings::SettingsView;
@@ -16,15 +18,19 @@ enum Tab {
     Capture,
     Pit,
     Transfer,
+    Board,
     Analysis,
+    Picklist,
     Settings,
 }
 
-const TABS: [(Tab, &str, &str); 5] = [
+const TABS: [(Tab, &str, &str); 7] = [
     (Tab::Capture, "capture", "Match"),
+    (Tab::Board, "board", "Board"),
     (Tab::Pit, "pit", "Pit"),
     (Tab::Transfer, "transfer", "Pasar datos"),
     (Tab::Analysis, "analysis", "Análisis"),
+    (Tab::Picklist, "picklist", "Picklist"),
     (Tab::Settings, "settings", "Ajustes"),
 ];
 
@@ -83,7 +89,9 @@ pub fn App() -> impl IntoView {
                         Tab::Capture => view! { <CaptureView /> }.into_any(),
                         Tab::Pit => view! { <PitView /> }.into_any(),
                         Tab::Transfer => view! { <TransferView /> }.into_any(),
+                        Tab::Board => view! { <BoardView /> }.into_any(),
                         Tab::Analysis => view! { <AnalysisView /> }.into_any(),
+                        Tab::Picklist => view! { <PicklistView /> }.into_any(),
                         Tab::Settings => view! { <SettingsView /> }.into_any(),
                     }}
                 }.into_any()
