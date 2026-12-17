@@ -10,8 +10,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T01:22:07Z",
-      "commit": "65eb0c6+changes"
+      "verified_at": "2026-12-17T01:23:45Z",
+      "commit": "db1543d+changes"
     },
     {
       "key": "P2-CAPTURA",
@@ -22,8 +22,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T01:22:07Z",
-      "commit": "65eb0c6+changes"
+      "verified_at": "2026-12-17T01:23:45Z",
+      "commit": "db1543d+changes"
     },
     {
       "key": "P3-OFFLINE",
@@ -34,8 +34,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T01:22:07Z",
-      "commit": "65eb0c6+changes"
+      "verified_at": "2026-12-17T01:23:45Z",
+      "commit": "db1543d+changes"
     },
     {
       "key": "P4-TRANSFERENCIA",
@@ -47,8 +47,8 @@
       ],
       "note": "La lectura con la cámara del iPad no está probada en un iPad real: se prueba con imágenes QR generadas y jsQR",
       "passes": true,
-      "verified_at": "2026-12-17T01:22:07Z",
-      "commit": "65eb0c6+changes"
+      "verified_at": "2026-12-17T01:23:45Z",
+      "commit": "db1543d+changes"
     },
     {
       "key": "P5-PIT",
@@ -59,8 +59,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T01:22:07Z",
-      "commit": "65eb0c6+changes"
+      "verified_at": "2026-12-17T01:23:45Z",
+      "commit": "db1543d+changes"
     },
     {
       "key": "P6-FTCSCOUT",
@@ -71,9 +71,9 @@
         "npx playwright test e2e/live-ftcscout.spec.ts --trace off"
       ],
       "note": "La prueba en vivo necesita red hacia api.ftcscout.org",
-      "passes": false,
-      "verified_at": "2026-12-17T01:22:07Z",
-      "commit": "65eb0c6+changes"
+      "passes": true,
+      "verified_at": "2026-12-17T01:23:45Z",
+      "commit": "db1543d+changes"
     },
     {
       "key": "P7-ANALISIS",
@@ -85,8 +85,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T01:22:07Z",
-      "commit": "65eb0c6+changes"
+      "verified_at": "2026-12-17T01:23:45Z",
+      "commit": "db1543d+changes"
     },
     {
       "key": "P8-PAGES",
@@ -97,8 +97,8 @@
       ],
       "note": "Publicada el 16-dic. Probada en Chromium contra el sitio real (FTCScout en vivo y reapertura sin red); falta abrirla en un iPad con Safari",
       "passes": true,
-      "verified_at": "2026-12-17T01:22:07Z",
-      "commit": "65eb0c6+changes"
+      "verified_at": "2026-12-17T01:23:45Z",
+      "commit": "db1543d+changes"
     }
   ]
 }
