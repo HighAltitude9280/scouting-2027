@@ -15,7 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  # Builds both apps (TS at /, Rust at /v2/), tests them, and uploads the site.
+  build:
     runs-on: ubuntu-latest
     env:
       OFFLINE_ONLY: '1'
@@ -25,28 +26,33 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Trunk
+        run: |
+          curl -sSL https://github.com/trunk-rs/trunk/releases/download/v0.22.2/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C /usr/local/bin trunk
+          trunk --version
       - run: npm ci
       - run: npx vitest run
+      - run: cargo test -p scouting-core
       - run: npx playwright install --with-deps chromium
+      # The TS app's run rebuilds dist; the v2 run rebuilds it with /v2/ inside, so it goes last.
       - run: npx playwright test --trace off
+      - run: npx playwright test --config playwright.v2.config.ts --trace off
+      - run: test -f dist/index.html && test -f dist/v2/index.html && test -f dist/v2/precache-manifest.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
 
   deploy:
-    needs: test
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
