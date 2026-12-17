@@ -25,6 +25,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,json}'],
         navigateFallback: '/scouting-2027/index.html',
+        // The Rust app lives under /v2/ with its own service worker.
+        navigateFallbackDenylist: [/^\/scouting-2027\/v2\//],
+        globIgnores: ['v2/**'],
       },
     }),
   ],

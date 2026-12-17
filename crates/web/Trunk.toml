@@ -1,0 +1,9 @@
+[build]
+target = "index.html"
+public_url = "/scouting-2027/v2/"
+dist = "../../dist/v2"
+
+[[hooks]]
+stage = "post_build"
+command = "sh"
+command_arguments = ["tools/precache.sh"]

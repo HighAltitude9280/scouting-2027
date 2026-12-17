@@ -10,7 +10,9 @@
     "preview": "vite preview --port 4173 --strictPort",
     "test": "vitest run",
     "e2e": "playwright test --trace off",
-    "progress": "python3 tools/progress_check.py progress.json"
+    "progress": "python3 tools/progress_check.py progress.json",
+    "build:v2": "cd crates/web && trunk build --release",
+    "e2e:v2": "playwright test --config playwright.v2.config.ts --trace off"
   },
   "dependencies": {
     "idb": "^8.0.4",

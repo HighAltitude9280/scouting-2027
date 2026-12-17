@@ -1,0 +1,75 @@
+//! Settings: scout name, our team, event, and FTCScout refresh.
+
+use leptos::prelude::*;
+use leptos::task::spawn_local;
+use scouting_core::ftcscout::Source;
+
+use crate::state::{refresh_event, save_settings, state, Settings};
+
+fn source_name(s: Source) -> &'static str {
+    match s {
+        Source::Live => "live",
+        Source::Snapshot => "snapshot",
+        Source::Cache => "cache",
+    }
+}
+
+#[component]
+pub fn SettingsView() -> impl IntoView {
+    let s = state();
+    let start = s.settings.get_untracked();
+    let scout = RwSignal::new(start.scout_name.clone());
+    let team = RwSignal::new(start.team_number);
+    let event = RwSignal::new(start.event_code.clone());
+    let msg = RwSignal::new(String::new());
+    let busy = RwSignal::new(false);
+    view! {
+        <section class="view">
+            <h2>"Ajustes"</h2>
+            <div class="card form">
+                <label class="field">
+                    <span class="field-label">"Tu nombre (scout)"</span>
+                    <input data-testid="set-scout" prop:value=move || scout.get() on:input=move |ev| scout.set(event_target_value(&ev)) />
+                </label>
+                <label class="field">
+                    <span class="field-label">"Nuestro equipo"</span>
+                    <input data-testid="set-team" inputmode="numeric" prop:value=move || team.get().to_string()
+                        on:input=move |ev| team.set(event_target_value(&ev).trim().parse().unwrap_or(0)) />
+                </label>
+                <label class="field">
+                    <span class="field-label">"Evento (clave FTCScout)"</span>
+                    <input data-testid="set-event" prop:value=move || event.get()
+                        on:input=move |ev| event.set(event_target_value(&ev).to_uppercase().trim().to_string()) />
+                </label>
+                <button type="button" class="primary" data-testid="save-settings" on:click=move |_| {
+                    let next = Settings { scout_name: scout.get_untracked(), team_number: team.get_untracked(), event_code: event.get_untracked() };
+                    spawn_local(async move {
+                        save_settings(s, next).await;
+                        msg.set("Guardado".into());
+                    });
+                }>"Guardar"</button>
+            </div>
+            <div class="card">
+                <h3>"Datos de FTCScout"</h3>
+                <p data-testid="event-source">
+                    {move || s.event.with(|ev| match ev {
+                        Some(e) => format!("{} · {} equipos · {} matches · fuente: {} ({})", e.name, e.teams.len(), e.matches.len(), source_name(e.source),
+                            e.fetched_at.chars().take(16).collect::<String>().replace('T', " ")),
+                        None => "Sin datos".into(),
+                    })}
+                </p>
+                <button type="button" data-testid="refresh-ftcscout" disabled=move || busy.get() on:click=move |_| {
+                    busy.set(true);
+                    let code = s.settings.get_untracked().event_code;
+                    spawn_local(async move {
+                        let m = refresh_event(s, code).await;
+                        msg.set(m);
+                        busy.set(false);
+                    });
+                }>{move || if busy.get() { "Actualizando…" } else { "Actualizar desde FTCScout" }}</button>
+            </div>
+            {move || (!msg.get().is_empty()).then(|| view! { <p class="message" data-testid="settings-message">{msg.get()}</p> })}
+            <p class="muted small">"Los datos se guardan primero en este dispositivo. Exporta el archivo al final de cada bloque de matches (Safari puede borrar datos de sitios que no se usan en días)."</p>
+        </section>
+    }
+}

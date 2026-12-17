@@ -1,0 +1,12 @@
+{
+  "name": "Scouting HighAltitude 26333 (v2)",
+  "short_name": "Scouting v2",
+  "description": "Scouting FTC BIOBUZZ sin conexión",
+  "lang": "es",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "start_url": "./",
+  "scope": "./",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

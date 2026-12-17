@@ -7,6 +7,7 @@ pub mod analysis;
 pub mod codec;
 pub mod csv;
 pub mod ftcscout;
+pub mod qr;
 pub mod records;
 pub mod schema;
 pub mod score;
