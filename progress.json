@@ -134,7 +134,7 @@
         "cargo test -p scouting-core --test sync",
         "sh tools/api_test.sh"
       ],
-      "note": "Probado contra wrangler dev con D1 local. El Worker real está desplegado (plan gratis) y responde /health 200 y /sync 401; falta que Joaquín ponga TEAM_KEY para probar sync contra producción.",
+      "note": "Probado contra wrangler dev con D1 local. Contra el Worker de producción (17-dic): TEAM_KEY puesta, e2e de sync 2/2 con dos navegadores; los 2 registros de prueba se borraron de D1.",
       "passes": true,
       "verified_at": "2026-12-17T02:40:23Z",
       "commit": "e73dea1+changes"
