@@ -1,0 +1,104 @@
+{
+  "name": "scouting-2027",
+  "stories": [
+    {
+      "key": "P1-DOMINIO",
+      "title": "Puntos por robot, campos obligatorios, tiros y ciclos se calculan bien (manual TU13, tabla 10-2)",
+      "state": "done",
+      "verify": [
+        "npx vitest run src/domain/score.test.ts src/domain/validate.test.ts src/domain/shots.test.ts"
+      ],
+      "note": "",
+      "passes": true,
+      "verified_at": "2026-12-17T00:56:26Z",
+      "commit": "ced1032+changes"
+    },
+    {
+      "key": "P2-CAPTURA",
+      "title": "Un scout captura un match completo en el iPad horizontal; la app dice qué falta y lo guarda al instante",
+      "state": "done",
+      "verify": [
+        "npx playwright test e2e/capture.spec.ts --trace off"
+      ],
+      "note": "",
+      "passes": true,
+      "verified_at": "2026-12-17T00:56:26Z",
+      "commit": "ced1032+changes"
+    },
+    {
+      "key": "P3-OFFLINE",
+      "title": "Después de una visita, la app abre y captura sin red (modo avión)",
+      "state": "done",
+      "verify": [
+        "npx playwright test e2e/offline.spec.ts --trace off"
+      ],
+      "note": "",
+      "passes": true,
+      "verified_at": "2026-12-17T00:56:26Z",
+      "commit": "ced1032+changes"
+    },
+    {
+      "key": "P4-TRANSFERENCIA",
+      "title": "Los registros pasan de un iPad a otro por archivo o QR, sin pérdidas ni duplicados; el CSV de la hoja de papel entra",
+      "state": "done",
+      "verify": [
+        "npx vitest run src/domain/codec.test.ts src/domain/csv.test.ts src/domain/qr-scan.test.ts",
+        "npx playwright test e2e/transfer.spec.ts --trace off"
+      ],
+      "note": "La lectura con la cámara del iPad no está probada en un iPad real: se prueba con imágenes QR generadas y jsQR",
+      "passes": true,
+      "verified_at": "2026-12-17T00:56:26Z",
+      "commit": "ced1032+changes"
+    },
+    {
+      "key": "P5-PIT",
+      "title": "Pit scouting por equipo, con fotos, guardado en el iPad",
+      "state": "done",
+      "verify": [
+        "npx playwright test e2e/pit-analysis.spec.ts -g pit --trace off"
+      ],
+      "note": "",
+      "passes": true,
+      "verified_at": "2026-12-17T00:56:26Z",
+      "commit": "ced1032+changes"
+    },
+    {
+      "key": "P6-FTCSCOUT",
+      "title": "La app lee de FTCScout el evento, los equipos, el OPR de temporada y el calendario (en vivo, con caché y snapshot)",
+      "state": "done",
+      "verify": [
+        "npx vitest run src/data/ftcscout.test.ts src/data/db.test.ts",
+        "npx playwright test e2e/live-ftcscout.spec.ts --trace off"
+      ],
+      "note": "La prueba en vivo necesita red hacia api.ftcscout.org",
+      "passes": true,
+      "verified_at": "2026-12-17T00:56:26Z",
+      "commit": "ced1032+changes"
+    },
+    {
+      "key": "P7-ANALISIS",
+      "title": "Tabla de los 19 equipos con OPR y lo scouteado, y la tarjeta del siguiente match de 26333",
+      "state": "done",
+      "verify": [
+        "npx vitest run src/domain/analysis.test.ts",
+        "npx playwright test e2e/pit-analysis.spec.ts -g analysis --trace off"
+      ],
+      "note": "",
+      "passes": true,
+      "verified_at": "2026-12-17T00:56:26Z",
+      "commit": "ced1032+changes"
+    },
+    {
+      "key": "P8-PAGES",
+      "title": "La app está publicada en GitHub Pages y abre en el iPad",
+      "state": "in_progress",
+      "verify": [
+        "curl -sfo /dev/null https://highaltitude9280.github.io/scouting-2027/"
+      ],
+      "note": "Depende de activar Pages con fuente GitHub Actions en el repo",
+      "passes": false,
+      "verified_at": "2026-12-17T00:56:26Z",
+      "commit": "ced1032+changes"
+    }
+  ]
+}

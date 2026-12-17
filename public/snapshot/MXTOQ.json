@@ -1,0 +1,309 @@
+{
+ "source": "api.ftcscout.org REST v1",
+ "fetchedAt": "2026-12-16",
+ "event": {
+  "season": 2026,
+  "code": "MXTOQ",
+  "name": "Regional Edo. Mex — Toluca",
+  "start": "2026-12-18",
+  "end": "2026-12-19",
+  "published": false
+ },
+ "teams": [
+  {
+   "teamNumber": 8327,
+   "name": "Spartans",
+   "stats": null,
+   "quickStats": null
+  },
+  {
+   "teamNumber": 20327,
+   "name": "Kitsunics",
+   "stats": null,
+   "quickStats": null
+  },
+  {
+   "teamNumber": 21612,
+   "name": "AZTROBOTS - EROS",
+   "stats": null,
+   "quickStats": null
+  },
+  {
+   "teamNumber": 21803,
+   "name": "AZTROBOTS - CRONOS",
+   "stats": null,
+   "quickStats": null
+  },
+  {
+   "teamNumber": 22322,
+   "name": "BearsRobotics",
+   "stats": null,
+   "quickStats": {
+    "season": 2026,
+    "number": 22322,
+    "tot": {
+     "value": 23.810048683263595,
+     "rank": 3182
+    },
+    "auto": {
+     "value": 6.579565399402577,
+     "rank": 3882
+    },
+    "dc": {
+     "value": 17.23048328386102,
+     "rank": 3105
+    },
+    "eg": {
+     "value": 5.122106633160722,
+     "rank": 2135
+    },
+    "count": 6001
+   }
+  },
+  {
+   "teamNumber": 22413,
+   "name": "Spectrum",
+   "stats": null,
+   "quickStats": {
+    "season": 2026,
+    "number": 22413,
+    "tot": {
+     "value": 9.726320371704405,
+     "rank": 5567
+    },
+    "auto": {
+     "value": 2.494681923660014,
+     "rank": 5263
+    },
+    "dc": {
+     "value": 7.231638448044392,
+     "rank": 5407
+    },
+    "eg": {
+     "value": 6.143360390395705,
+     "rank": 504
+    },
+    "count": 6001
+   }
+  },
+  {
+   "teamNumber": 22572,
+   "name": "Tlaztec",
+   "stats": null,
+   "quickStats": {
+    "season": 2026,
+    "number": 22572,
+    "tot": {
+     "value": 26.646970040132565,
+     "rank": 2732
+    },
+    "auto": {
+     "value": 11.944106055070705,
+     "rank": 1987
+    },
+    "dc": {
+     "value": 14.70286398506186,
+     "rank": 3717
+    },
+    "eg": {
+     "value": 5.446555104048585,
+     "rank": 1582
+    },
+    "count": 6001
+   }
+  },
+  {
+   "teamNumber": 22815,
+   "name": "Taman Keet 22815",
+   "stats": null,
+   "quickStats": {
+    "season": 2026,
+    "number": 22815,
+    "tot": {
+     "value": 14.306469531513404,
+     "rank": 4956
+    },
+    "auto": {
+     "value": 5.4465619338183195,
+     "rank": 4329
+    },
+    "dc": {
+     "value": 8.85990759769509,
+     "rank": 5094
+    },
+    "eg": {
+     "value": 3.9684087515709066,
+     "rank": 4183
+    },
+    "count": 6001
+   }
+  },
+  {
+   "teamNumber": 23897,
+   "name": "Prepa Tecmilenio Valkyries",
+   "stats": null,
+   "quickStats": null
+  },
+  {
+   "teamNumber": 23899,
+   "name": "Prepa Tecmilenio Celtics",
+   "stats": null,
+   "quickStats": null
+  },
+  {
+   "teamNumber": 24094,
+   "name": "Bellum",
+   "stats": null,
+   "quickStats": {
+    "season": 2026,
+    "number": 24094,
+    "tot": {
+     "value": 40.766651077934526,
+     "rank": 1313
+    },
+    "auto": {
+     "value": 2.6517929892806102,
+     "rank": 5225
+    },
+    "dc": {
+     "value": 38.114858088653925,
+     "rank": 772
+    },
+    "eg": {
+     "value": 4.789668379288225,
+     "rank": 2783
+    },
+    "count": 6001
+   }
+  },
+  {
+   "teamNumber": 24241,
+   "name": "Rawrbotics",
+   "stats": null,
+   "quickStats": null
+  },
+  {
+   "teamNumber": 24356,
+   "name": "Tricerabots",
+   "stats": null,
+   "quickStats": null
+  },
+  {
+   "teamNumber": 25845,
+   "name": "Girlbotics",
+   "stats": null,
+   "quickStats": {
+    "season": 2026,
+    "number": 25845,
+    "tot": {
+     "value": 10.942309686202503,
+     "rank": 5440
+    },
+    "auto": {
+     "value": 3.713628751804559,
+     "rank": 4929
+    },
+    "dc": {
+     "value": 7.228680934397947,
+     "rank": 5408
+    },
+    "eg": {
+     "value": 2.0408680204455285,
+     "rank": 5593
+    },
+    "count": 6001
+   }
+  },
+  {
+   "teamNumber": 25915,
+   "name": "BladeForce",
+   "stats": null,
+   "quickStats": null
+  },
+  {
+   "teamNumber": 26333,
+   "name": "PrepaTec - Low Altitude Robotics",
+   "stats": null,
+   "quickStats": {
+    "season": 2026,
+    "number": 26333,
+    "tot": {
+     "value": 27.565100632815575,
+     "rank": 2593
+    },
+    "auto": {
+     "value": 8.951920614432238,
+     "rank": 2945
+    },
+    "dc": {
+     "value": 18.613180018383346,
+     "rank": 2791
+    },
+    "eg": {
+     "value": 4.910464160317669,
+     "rank": 2553
+    },
+    "count": 6001
+   }
+  },
+  {
+   "teamNumber": 28256,
+   "name": "AZTROBOTS - HADES",
+   "stats": null,
+   "quickStats": null
+  },
+  {
+   "teamNumber": 31091,
+   "name": "RocketPeanuts",
+   "stats": null,
+   "quickStats": {
+    "season": 2026,
+    "number": 31091,
+    "tot": {
+     "value": 12.223592699932599,
+     "rank": 5270
+    },
+    "auto": {
+     "value": 2.2833889215430343,
+     "rank": 5316
+    },
+    "dc": {
+     "value": 9.94020377838957,
+     "rank": 4890
+    },
+    "eg": {
+     "value": 2.773052153978093,
+     "rank": 5255
+    },
+    "count": 6001
+   }
+  },
+  {
+   "teamNumber": 37704,
+   "name": "Takumi Robotics",
+   "stats": null,
+   "quickStats": {
+    "season": 2026,
+    "number": 37704,
+    "tot": {
+     "value": 9.358191739112723,
+     "rank": 5608
+    },
+    "auto": {
+     "value": 6.77132596391337,
+     "rank": 3797
+    },
+    "dc": {
+     "value": 2.586865775199353,
+     "rank": 5866
+    },
+    "eg": {
+     "value": 3.8545725224733247,
+     "rank": 4327
+    },
+    "count": 6001
+   }
+  }
+ ],
+ "matches": []
+}
