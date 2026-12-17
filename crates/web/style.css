@@ -29,6 +29,10 @@ input:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px
 .net { font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
 .net.on { color: var(--ok); }
 .net.off { color: var(--warn); }
+.sync { font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.sync.ok { color: var(--ok); border-color: var(--ok); }
+.sync.warn { color: var(--warn); border-color: var(--warn); }
+.sync.bad { color: #ff8a8d; border-color: var(--red); }
 .view { padding: 14px 16px; max-width: 1440px; margin: 0 auto; }
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 h2 { margin: 6px 0 12px; font-size: 22px; }
@@ -126,6 +130,7 @@ table.summary { width: 100%; border-collapse: collapse; font-size: 15px; }
   .tabs { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; }
   .tabs button { flex: 0 0 auto; padding: 8px 10px; }
   .net { margin-left: auto; }
+  .sync { order: 4; }
   .view { padding: 10px; }
   .header-row, .phase-fields, .phase-fields.pit, .cols2 { grid-template-columns: 1fr; }
   .phase-tabs button { min-width: 0; flex: 1; font-size: 16px; }

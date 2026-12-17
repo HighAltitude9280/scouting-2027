@@ -5,6 +5,7 @@ use leptos::task::spawn_local;
 use scouting_core::ftcscout::Source;
 
 use crate::state::{refresh_event, save_settings, state, Settings};
+use crate::sync;
 
 fn source_name(s: Source) -> &'static str {
     match s {
@@ -23,6 +24,9 @@ pub fn SettingsView() -> impl IntoView {
     let event = RwSignal::new(start.event_code.clone());
     let msg = RwSignal::new(String::new());
     let busy = RwSignal::new(false);
+    let (u0, k0) = s.sync_cfg.get_untracked();
+    let url = RwSignal::new(u0);
+    let key = RwSignal::new(k0);
     view! {
         <section class="view">
             <h2>"Ajustes"</h2>
@@ -67,6 +71,22 @@ pub fn SettingsView() -> impl IntoView {
                         busy.set(false);
                     });
                 }>{move || if busy.get() { "Actualizando…" } else { "Actualizar desde FTCScout" }}</button>
+            </div>
+            <div class="card form">
+                <h3>"Sincronizar con el equipo"</h3>
+                <p class="muted small">"Con la clave del equipo, los registros y el board se comparten entre todos los dispositivos de 26333. Sin clave, todo se queda aquí."</p>
+                <label class="field">
+                    <span class="field-label">"Clave del equipo"</span>
+                    <input data-testid="sync-key" type="password" autocomplete="off" prop:value=move || key.get() on:input=move |ev| key.set(event_target_value(&ev)) />
+                </label>
+                <label class="field">
+                    <span class="field-label">"Servidor"</span>
+                    <input data-testid="sync-url" inputmode="url" prop:value=move || url.get() on:input=move |ev| url.set(event_target_value(&ev)) />
+                </label>
+                <button type="button" class="primary" data-testid="save-sync" on:click=move |_| {
+                    let (u, k) = (url.get_untracked(), key.get_untracked());
+                    spawn_local(async move { msg.set(sync::save_config(s, u, k).await); });
+                }>"Guardar y sincronizar"</button>
             </div>
             {move || (!msg.get().is_empty()).then(|| view! { <p class="message" data-testid="settings-message">{msg.get()}</p> })}
             <p class="muted small">"Los datos se guardan primero en este dispositivo. Exporta el archivo al final de cada bloque de matches (Safari puede borrar datos de sitios que no se usan en días)."</p>

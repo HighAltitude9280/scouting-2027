@@ -10,6 +10,7 @@ mod net;
 mod pit;
 mod settings;
 mod state;
+mod sync;
 mod transfer;
 
 fn register_service_worker() {

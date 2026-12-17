@@ -12,6 +12,7 @@ pub mod records;
 pub mod schema;
 pub mod score;
 pub mod shots;
+pub mod sync;
 pub mod validate;
 
 pub use records::{Alliance, Card, FlowerOwned, MatchRecord, Piece, PitRecord, RobotStatus, Shot, ShotPhase};

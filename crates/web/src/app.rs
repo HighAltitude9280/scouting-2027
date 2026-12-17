@@ -42,10 +42,12 @@ pub fn App() -> impl IntoView {
             return;
         }
         state::load_settings(s).await;
+        s.sync_cfg.set(crate::sync::config().await);
         let code = s.settings.get_untracked().event_code;
         state::load_initial_event(s, &code).await;
         state::reload(s).await;
         ready.set(true);
+        crate::sync::start(s);
         if browser::online() {
             state::refresh_event(s, code).await;
         }
@@ -72,6 +74,7 @@ pub fn App() -> impl IntoView {
                                 </button>
                             }).into_iter().collect_view()}
                         </nav>
+                        <span class=move || s.sync.with(|x| x.class()) data-testid="sync-status">{move || s.sync.with(|x| x.label())}</span>
                         <span class=move || { if s.online.get() { "net on" } else { "net off" } } data-testid="net">
                             {move || if s.online.get() { "En línea" } else { "Sin red" }}
                         </span>

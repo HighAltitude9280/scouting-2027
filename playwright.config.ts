@@ -2,6 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'e2e',
+  // Sync needs the v2 app and the API; it runs from tools/api_test.sh.
+  testIgnore: ['**/sync.spec.ts'],
   timeout: 60_000,
   fullyParallel: true,
   reporter: [['list']],

@@ -1,0 +1,13 @@
+name = "scouting-2027-api"
+main = "build/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[build]
+command = "worker-build --release"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "scouting-2027"
+database_id = "208414ab-3427-4622-8089-f056715f71ce"
+migrations_dir = "migrations"

@@ -7,6 +7,7 @@ use scouting_core::schema::schema;
 use scouting_core::{MatchRecord, PitRecord};
 use serde::{Deserialize, Serialize};
 
+use crate::sync::{self, SyncStatus};
 use crate::{browser, db, net};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -30,6 +31,9 @@ pub struct AppState {
     pub event: RwSignal<Option<EventData>>,
     pub unexported: RwSignal<usize>,
     pub online: RwSignal<bool>,
+    pub sync: RwSignal<SyncStatus>,
+    /// Sync server URL and team key, loaded at start.
+    pub sync_cfg: RwSignal<(String, String)>,
 }
 
 impl AppState {
@@ -41,6 +45,8 @@ impl AppState {
             event: RwSignal::new(None),
             unexported: RwSignal::new(0),
             online: RwSignal::new(browser::online()),
+            sync: RwSignal::new(SyncStatus::Off),
+            sync_cfg: RwSignal::new((String::new(), String::new())),
         }
     }
 }
@@ -119,11 +125,13 @@ pub async fn refresh_event(s: AppState, code: String) -> String {
 pub async fn save_match(s: AppState, r: &MatchRecord) {
     let _ = db::put_match(r).await;
     reload(s).await;
+    sync::enqueue(s, sync::match_change(r)).await;
 }
 
 pub async fn save_pit(s: AppState, p: &PitRecord) {
     let _ = db::put_pit(p).await;
     reload(s).await;
+    sync::enqueue(s, sync::pit_change(p)).await;
 }
 
 /// Merges records from another device. Returns the message for the user.
@@ -133,10 +141,14 @@ pub async fn import(s: AppState, in_matches: Vec<MatchRecord>, in_pits: Vec<PitR
     for r in &m.records {
         if in_matches.iter().any(|x| x.record_id == r.record_id) {
             let _ = db::put_match(r).await;
+            sync::enqueue(s, sync::match_change(r)).await;
         }
     }
     for r in &p.records {
         let _ = db::put_pit(r).await;
+        if in_pits.iter().any(|x| x.key() == r.key()) {
+            sync::enqueue(s, sync::pit_change(r)).await;
+        }
     }
     // Imported records came from another device: they are already exported there.
     let ids: Vec<String> = in_matches.iter().map(|r| r.record_id.clone()).collect();

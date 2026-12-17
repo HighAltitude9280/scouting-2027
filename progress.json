@@ -10,8 +10,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T02:16:59Z",
-      "commit": "0d02438+changes"
+      "verified_at": "2026-12-17T02:40:23Z",
+      "commit": "e73dea1+changes"
     },
     {
       "key": "P2-CAPTURA",
@@ -22,8 +22,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T02:16:59Z",
-      "commit": "0d02438+changes"
+      "verified_at": "2026-12-17T02:40:23Z",
+      "commit": "e73dea1+changes"
     },
     {
       "key": "P3-OFFLINE",
@@ -34,8 +34,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T02:16:59Z",
-      "commit": "0d02438+changes"
+      "verified_at": "2026-12-17T02:40:23Z",
+      "commit": "e73dea1+changes"
     },
     {
       "key": "P4-TRANSFERENCIA",
@@ -47,8 +47,8 @@
       ],
       "note": "La lectura con la cámara del iPad no está probada en un iPad real: se prueba con imágenes QR generadas y jsQR",
       "passes": true,
-      "verified_at": "2026-12-17T02:16:59Z",
-      "commit": "0d02438+changes"
+      "verified_at": "2026-12-17T02:40:23Z",
+      "commit": "e73dea1+changes"
     },
     {
       "key": "P5-PIT",
@@ -59,8 +59,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T02:16:59Z",
-      "commit": "0d02438+changes"
+      "verified_at": "2026-12-17T02:40:23Z",
+      "commit": "e73dea1+changes"
     },
     {
       "key": "P6-FTCSCOUT",
@@ -72,8 +72,8 @@
       ],
       "note": "La prueba en vivo necesita red hacia api.ftcscout.org",
       "passes": true,
-      "verified_at": "2026-12-17T02:16:59Z",
-      "commit": "0d02438+changes"
+      "verified_at": "2026-12-17T02:40:23Z",
+      "commit": "e73dea1+changes"
     },
     {
       "key": "P7-ANALISIS",
@@ -85,8 +85,8 @@
       ],
       "note": "",
       "passes": true,
-      "verified_at": "2026-12-17T02:16:59Z",
-      "commit": "0d02438+changes"
+      "verified_at": "2026-12-17T02:40:23Z",
+      "commit": "e73dea1+changes"
     },
     {
       "key": "P8-PAGES",
@@ -97,8 +97,8 @@
       ],
       "note": "Publicada el 16-dic. Probada en Chromium contra el sitio real (FTCScout en vivo y reapertura sin red); falta abrirla en un iPad con Safari",
       "passes": true,
-      "verified_at": "2026-12-17T02:16:59Z",
-      "commit": "0d02438+changes"
+      "verified_at": "2026-12-17T02:40:23Z",
+      "commit": "e73dea1+changes"
     },
     {
       "key": "R1-CORE",
@@ -110,8 +110,8 @@
       ],
       "note": "44 casos pasados 1 a 1 desde Vitest más 4 nuevos (QR de JS a Rust, celdas del CSV iguales a JS, esquema idéntico, fechas ISO). Las pruebas de IndexedDB (4) y de QR como imagen (2) son de la capa web y entran en F2",
       "passes": true,
-      "verified_at": "2026-12-17T02:16:59Z",
-      "commit": "0d02438+changes"
+      "verified_at": "2026-12-17T02:40:23Z",
+      "commit": "e73dea1+changes"
     },
     {
       "key": "R2-WEB",
@@ -123,8 +123,21 @@
       ],
       "note": "El QR se lee con rqrr en Rust; la cámara del iPad real no está probada. Velocidad en iPad: pendiente F5.",
       "passes": true,
-      "verified_at": "2026-12-17T02:16:59Z",
-      "commit": "0d02438+changes"
+      "verified_at": "2026-12-17T02:40:23Z",
+      "commit": "e73dea1+changes"
+    },
+    {
+      "key": "R3-API",
+      "title": "Servidor del equipo (Worker en Rust + D1): sin clave 401; un registro capturado en un iPad aparece en el otro; sin red queda pendiente y sube al volver; gana el más nuevo; el board solo crece",
+      "state": "done",
+      "verify": [
+        "cargo test -p scouting-core --test sync",
+        "sh tools/api_test.sh"
+      ],
+      "note": "Probado contra wrangler dev con D1 local. El Worker real está desplegado (plan gratis) y responde /health 200 y /sync 401; falta que Joaquín ponga TEAM_KEY para probar sync contra producción.",
+      "passes": true,
+      "verified_at": "2026-12-17T02:40:23Z",
+      "commit": "e73dea1+changes"
     }
   ]
 }
