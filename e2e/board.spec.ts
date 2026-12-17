@@ -139,3 +139,20 @@ test('picklist: starts by season OPR, reorders, tags and marks picked, and keeps
   await expect(page.getByTestId('pick-tag-22572')).toHaveValue('EVITAR');
   await expect(page.getByTestId('pick-24094')).toHaveClass(/picked/);
 });
+
+test('the speed panel in Ajustes reports open time, taps and board frames', async ({ page }) => {
+  await openBoard(page, 'Q13');
+  for (const [i, t] of ['26333', '22572', '24094', '22322'].entries()) await page.getByTestId(`board-team-${i}`).fill(t);
+  await page.getByTestId('board-teams-save').click();
+  await page.getByTestId('mode-draw').click();
+  await drag(page, [0.1, 0.1], [0.9, 0.9], 60);
+  for (const p of ['teleop', 'endgame', 'auto']) await page.getByTestId(`board-phase-${p}`).click();
+  await page.getByTestId('tab-settings').click();
+  await page.getByTestId('perf-refresh').click();
+  const report = page.getByTestId('perf-report');
+  await expect(report).toContainText('Abrir (meta < 1000 ms)');
+  await expect(report).not.toContainText('Abrir (meta < 1000 ms): sin datos');
+  await expect(report).toContainText(/Toque → pantalla, p95 de [1-9]\d* toques/);
+  await expect(report).toContainText(/tiempo entre cuadros al trazar, p95 de [1-9]\d*/);
+  console.log((await report.innerText()).replace(/\n+/g, ' | '));
+});

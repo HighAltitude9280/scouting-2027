@@ -397,6 +397,7 @@ pub fn BoardView() -> impl IntoView {
             selected.set(Some(t));
         }
         GESTURE.with(|g| *g.borrow_mut() = Gesture { kind: Some(kind), points: vec![p], start: p, moved: false });
+        crate::perf::gesture_start();
         redraw();
     };
     let on_move = move |ev: PointerEvent| {
@@ -420,6 +421,7 @@ pub fn BoardView() -> impl IntoView {
         redraw();
     };
     let on_up = move |_ev: PointerEvent| {
+        crate::perf::gesture_end();
         let g = GESTURE.with(|g| std::mem::take(&mut *g.borrow_mut()));
         let Some(kind) = g.kind else { return };
         let p = phase.get_untracked();

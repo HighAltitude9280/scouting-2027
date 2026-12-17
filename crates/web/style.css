@@ -116,6 +116,9 @@ table.summary { width: 100%; border-collapse: collapse; font-size: 15px; }
 .summary th.sorted { color: var(--accent); }
 .summary tr.us td { background: #08352a; }
 
+.perf { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 15px; word-break: break-word; }
+.perf .ok { color: var(--ok); } .perf .bad { color: #ff8a8d; }
+
 /* Strategy board */
 .board-head { display: flex; align-items: end; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
 .field.inline { max-width: 220px; }

@@ -8,6 +8,7 @@ mod capture;
 mod db;
 mod fields;
 mod net;
+mod perf;
 mod picklist;
 mod pit;
 mod settings;

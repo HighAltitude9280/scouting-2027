@@ -24,6 +24,7 @@ pub fn SettingsView() -> impl IntoView {
     let event = RwSignal::new(start.event_code.clone());
     let msg = RwSignal::new(String::new());
     let busy = RwSignal::new(false);
+    let perf_rev = RwSignal::new(0u32);
     let (u0, k0) = s.sync_cfg.get_untracked();
     let url = RwSignal::new(u0);
     let key = RwSignal::new(k0);
@@ -87,6 +88,23 @@ pub fn SettingsView() -> impl IntoView {
                     let (u, k) = (url.get_untracked(), key.get_untracked());
                     spawn_local(async move { msg.set(sync::save_config(s, u, k).await); });
                 }>"Guardar y sincronizar"</button>
+            </div>
+            <div class="card">
+                <h3>"Medir velocidad"</h3>
+                <p class="muted small">"Usa la app un rato (captura un match y traza en el board) y luego toca «Actualizar». Copia el resultado y mándalo."</p>
+                <ul class="perf" data-testid="perf-report">
+                    {move || { perf_rev.track(); crate::perf::report().lines.into_iter().map(|(k, v, ok)| view! {
+                        <li><span class=match ok { Some(true) => "ok", Some(false) => "bad", None => "muted" }>{match ok { Some(true) => "✅", Some(false) => "❌", None => "·" }}</span>" "{k}": "<b>{v}</b></li>
+                    }).collect_view() }}
+                </ul>
+                <div class="row">
+                    <button type="button" data-testid="perf-refresh" on:click=move |_| perf_rev.update(|n| *n += 1)>"Actualizar"</button>
+                    <button type="button" data-testid="perf-copy" on:click=move |_| {
+                        let text = crate::perf::report_text();
+                        let _ = crate::browser::window().navigator().clipboard().write_text(&text);
+                        msg.set("Resultado copiado".into());
+                    }>"Copiar"</button>
+                </div>
             </div>
             {move || (!msg.get().is_empty()).then(|| view! { <p class="message" data-testid="settings-message">{msg.get()}</p> })}
             <p class="muted small">"Los datos se guardan primero en este dispositivo. Exporta el archivo al final de cada bloque de matches (Safari puede borrar datos de sitios que no se usan en días)."</p>

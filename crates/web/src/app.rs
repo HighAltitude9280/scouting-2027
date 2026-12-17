@@ -53,6 +53,9 @@ pub fn App() -> impl IntoView {
         state::load_initial_event(s, &code).await;
         state::reload(s).await;
         ready.set(true);
+        crate::perf::watch_taps();
+        crate::browser::sleep_ms(0).await;
+        crate::perf::mark_open();
         crate::sync::start(s);
         if browser::online() {
             state::refresh_event(s, code).await;

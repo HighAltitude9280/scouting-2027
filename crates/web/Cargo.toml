@@ -27,5 +27,5 @@ features = [
   "HtmlImageElement", "HtmlVideoElement", "CanvasRenderingContext2d", "ImageData", "Blob", "BlobPropertyBag",
   "Url", "File", "FileList", "Navigator", "MediaDevices", "MediaStream", "MediaStreamTrack", "MediaStreamConstraints",
   "Crypto", "Event", "EventTarget", "PointerEvent", "MouseEvent", "Storage", "ServiceWorkerContainer",
-  "ServiceWorkerRegistration", "RegistrationOptions", "DomRect", "Performance", "MediaQueryList",
+  "ServiceWorkerRegistration", "RegistrationOptions", "DomRect", "Performance", "MediaQueryList", "Clipboard", "AddEventListenerOptions",
 ]
