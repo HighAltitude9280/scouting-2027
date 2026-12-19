@@ -62,7 +62,7 @@ fn sort_value(r: &TeamSummary, k: SortKey, tier: Option<f64>) -> f64 {
     }
 }
 
-fn local_time(iso: &str) -> String {
+pub(crate) fn local_time(iso: &str) -> String {
     let d = js_sys::Date::new(&wasm_bindgen::JsValue::from_str(iso));
     let opts = js_sys::Object::new();
     let _ = js_sys::Reflect::set(&opts, &"hour".into(), &"2-digit".into());

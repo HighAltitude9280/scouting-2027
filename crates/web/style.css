@@ -312,6 +312,7 @@ table.summary { width: 100%; border-collapse: collapse; font-size: var(--fs-md);
 .robot-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .robot-card { background: var(--s2); border: 1px solid var(--line); border-left: 3px solid; border-radius: var(--r-md); padding: 9px 11px; min-width: 0; color: var(--text); }
 .robot-card.red { border-left-color: var(--red); } .robot-card.blue { border-left-color: var(--blue); }
+.robot-card .rc-name { display: block; font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .robot-card .kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 8px; margin-top: 5px; }
 .robot-card .kv div { display: flex; flex-direction: column; }
 .robot-card .kv span { color: var(--text-3); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; }

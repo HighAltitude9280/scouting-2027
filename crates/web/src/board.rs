@@ -187,6 +187,8 @@ pub fn BoardView() -> impl IntoView {
     spawn_local(async move { device.set(sync::device_id().await) });
 
     // Which match: our next one if the schedule has it, else what the user types.
+    // The match input empties on focus: a datalist only suggests options that match what the
+    // input holds, so with "Q5" in it the list showed only Q5. Blur puts the match back.
     let schedule = Memo::new(move |_| s.event.with(|e| e.as_ref().map(|e| e.matches.clone()).unwrap_or_default()));
     let label = RwSignal::new(String::new());
     Effect::new(move |_| {
@@ -412,15 +414,38 @@ pub fn BoardView() -> impl IntoView {
         <button type="button" data-testid=id class=move || if mode.get() == m { "on" } else { "" } on:click=move |_| mode.set(m)>{text}</button>
     };
 
+    let match_focus = move |ev: web_sys::FocusEvent| event_target::<web_sys::HtmlInputElement>(&ev).set_value("");
+    let match_blur = move |ev: web_sys::FocusEvent| {
+        let el = event_target::<web_sys::HtmlInputElement>(&ev);
+        if el.value().trim().is_empty() {
+            el.set_value(&label.get_untracked());
+        }
+    };
+
     view! {
         <section class=move || if full.get() { "view board-view full" } else { "view board-view" }>
             <div class="board-head">
                 <label class="field inline">
                     <span class="field-label">"Partido"</span>
                     <input data-testid="board-match" list="board-matches" prop:value=move || label.get()
-                        on:change=move |ev| label.set(event_target_value(&ev).trim().to_uppercase()) />
+                        placeholder=move || label.get()
+                        on:focus=match_focus
+                        on:blur=match_blur
+                        on:change=move |ev| {
+                            let v = event_target_value(&ev).trim().to_uppercase();
+                            if !v.is_empty() { label.set(v) }
+                        } />
                     <datalist id="board-matches">
-                        {move || schedule.get().into_iter().map(|m| view! { <option value=m.label.clone()></option> }).collect_view()}
+                        {move || {
+                            let us = s.settings.with(|x| x.team_number);
+                            schedule.get().into_iter().map(|m| {
+                                let star = if m.red.contains(&us) || m.blue.contains(&us) { "★ " } else { "" };
+                                let time = m.scheduled_start_time.as_deref().map(|t| format!("{} · ", crate::analysis::local_time(t))).unwrap_or_default();
+                                let join = |v: &[u32]| v.iter().map(u32::to_string).collect::<Vec<_>>().join(" ");
+                                let text = format!("{star}{time}{} vs {}", join(&m.red), join(&m.blue));
+                                view! { <option value=m.label.clone() label=text></option> }
+                            }).collect_view()
+                        }}
                     </datalist>
                 </label>
                 <span class="muted small" data-testid="board-saved">{move || saved.get()}</span>
@@ -492,6 +517,7 @@ pub fn BoardView() -> impl IntoView {
                                 view! {
                                     <div class=if side == Side::Red { "robot-card red" } else { "robot-card blue" } data-testid=format!("card-{t}")>
                                         <b>{t}</b>
+                                        <span class="rc-name" data-testid=format!("card-name-{t}")>{sm.as_ref().map(|x| x.name.clone()).filter(|n| !n.is_empty()).unwrap_or_else(|| "sin nombre".into())}</span>
                                         <div class="kv">
                                             <div><span>"RANK"</span><b>{match so.as_ref().and_then(|o| o.world_rank) { Some(r) => format!("#{r}").into_any(), None => view! { <span class="none">"sin dato"</span> }.into_any() }}</b></div>
                                             <div><span>"OPR"</span><b>{fmt1(so.as_ref().map(|o| o.tot), "sin dato")}</b></div>

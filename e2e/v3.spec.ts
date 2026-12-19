@@ -130,3 +130,25 @@ test('analysis "Abrir en el board" opens our next match on the board, with the a
   await expect(page.getByTestId('board-match')).toHaveValue('Q2');
   await expect(page.getByTestId('ally-card-open')).toBeVisible();
 });
+
+test('board match list offers every match, not only the one in the box, and cards show team names', async ({ page }) => {
+  const { fakeMatches } = await import('./helpers');
+  await mockFtcScout(page, { matches: fakeMatches() });
+  await page.goto('./');
+  await page.getByTestId('tab-board').click();
+  const box = page.getByTestId('board-match');
+  await expect(box).toHaveValue('Q2');
+  // Focus empties the box so the datalist suggests every match; each option says who plays.
+  await box.focus();
+  await expect(box).toHaveValue('');
+  await expect(page.locator('#board-matches option')).toHaveCount(2);
+  await expect(page.locator('#board-matches option[value="Q2"]')).toHaveAttribute('label', /^★ .* · 22322 31091 vs 26333 25845$/);
+  // Leaving without picking puts the match back.
+  await box.blur();
+  await expect(box).toHaveValue('Q2');
+  await box.fill('Q1');
+  await box.press('Enter');
+  await box.blur();
+  await expect(page.getByTestId('card-name-24094')).toHaveText('Bellum');
+  await expect(page.getByTestId('card-name-8327')).toHaveText('Spartans');
+});
