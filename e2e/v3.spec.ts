@@ -105,3 +105,16 @@ test('analysis: tier chips, picklist tag, search, quick filter, sort, and no das
   await page.locator('th', { hasText: 'Mundial' }).click();
   await expect(rows.first()).toContainText('24094'); // best world rank (#1313)
 });
+
+test('board team cards show our scouting and no dashes', async ({ page }) => {
+  const { fakeMatches, fillCompleteRecord } = await import('./helpers');
+  await mockFtcScout(page, { matches: fakeMatches() });
+  await page.goto('./');
+  await page.getByTestId('new-record').click();
+  await fillCompleteRecord(page, { match: 'Q1', alliance: 'Roja', team: 22322, scout: 'Ana' });
+  await page.getByTestId('close-editor').click();
+  await openOurMatch(page, 'Q2');
+  await expect(page.getByTestId('card-scout-22322')).toHaveText('Scouting: EPA 20.5 · acierto 83 % · 1 m');
+  await expect(page.getByTestId('card-scout-31091')).toHaveText('Sin scouting todavía');
+  await expect(page.locator('.robot-cards')).not.toContainText('—');
+});

@@ -172,8 +172,12 @@ fn robot_at(phase: &PhaseBoard, p: Pt) -> Option<u32> {
         .map(|(t, _)| *t)
 }
 
-fn fmt1(v: Option<f64>) -> String {
-    v.map(|v| format!("{v:.1}")).unwrap_or_else(|| "—".into())
+/// One decimal, or a muted word when there is no data (no dashes in v3).
+fn fmt1(v: Option<f64>, missing: &'static str) -> AnyView {
+    match v {
+        Some(v) => format!("{v:.1}").into_any(),
+        None => view! { <span class="none">{missing}</span> }.into_any(),
+    }
 }
 
 #[component]
@@ -474,13 +478,17 @@ pub fn BoardView() -> impl IntoView {
                                     <div class=if side == Side::Red { "robot-card red" } else { "robot-card blue" } data-testid=format!("card-{t}")>
                                         <b>{t}</b>
                                         <div class="kv">
-                                            <div><span>"RANK"</span><b>{so.as_ref().and_then(|o| o.world_rank).map(|r| format!("#{r}")).unwrap_or_else(|| "—".into())}</b></div>
-                                            <div><span>"OPR"</span><b>{fmt1(so.as_ref().map(|o| o.tot))}</b></div>
-                                            <div><span>"AUTO"</span><b>{fmt1(so.as_ref().map(|o| o.auto))}</b></div>
-                                            <div><span>"TELEOP"</span><b>{fmt1(so.as_ref().map(|o| o.dc))}</b></div>
-                                            <div><span>"ENDGAME"</span><b>{fmt1(so.as_ref().map(|o| o.eg))}</b></div>
-                                            <div><span>"TIPS"</span><b>{fmt1(tips(t))}</b></div>
+                                            <div><span>"RANK"</span><b>{match so.as_ref().and_then(|o| o.world_rank) { Some(r) => format!("#{r}").into_any(), None => view! { <span class="none">"sin dato"</span> }.into_any() }}</b></div>
+                                            <div><span>"OPR"</span><b>{fmt1(so.as_ref().map(|o| o.tot), "sin dato")}</b></div>
+                                            <div><span>"AUTO"</span><b>{fmt1(so.as_ref().map(|o| o.auto), "sin dato")}</b></div>
+                                            <div><span>"TELEOP"</span><b>{fmt1(so.as_ref().map(|o| o.dc), "sin dato")}</b></div>
+                                            <div><span>"ENDGAME"</span><b>{fmt1(so.as_ref().map(|o| o.eg), "sin dato")}</b></div>
+                                            <div><span>"TIPS"</span><b>{fmt1(tips(t), "sin scout")}</b></div>
                                         </div>
+                                        <p class="rc-scout" data-testid=format!("card-scout-{t}")>{match sm.as_ref().filter(|x| x.scouted > 0) {
+                                            Some(x) => format!("Scouting: EPA {:.1} · acierto {} · {} m", x.epa.unwrap_or(0.0), x.accuracy.map(|a| format!("{:.0} %", a * 100.0)).unwrap_or_else(|| "sin tiros".into()), x.scouted),
+                                            None => "Sin scouting todavía".into(),
+                                        }}</p>
                                     </div>
                                 }
                             }).collect_view()
