@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Builds both apps (TS at /, Rust at /v2/), tests them, and uploads the site.
+  # Builds the TS app at /, the Rust app at /v2/ and the v3 branch at /v3/, tests, uploads.
   build:
     runs-on: ubuntu-latest
     env:
@@ -41,7 +41,16 @@ jobs:
       # The TS app's run rebuilds dist; the v2 run rebuilds it with /v2/ inside, so it goes last.
       - run: npx playwright test --trace off
       - run: npx playwright test --config playwright.v2.config.ts --trace off
-      - run: test -f dist/index.html && test -f dist/v2/index.html && test -f dist/v2/precache-manifest.js
+      # v3 (the redesign, branch v3) at /v3/, with its own service worker. Built after the
+      # test runs above, which rebuild dist. Its tests run on the v3 branch.
+      - uses: actions/checkout@v4
+        with:
+          ref: v3
+          path: v3src
+      - name: Build v3 at /v3/
+        working-directory: v3src/crates/web
+        run: trunk build --release --public-url /scouting-2027/v3/ --dist "$GITHUB_WORKSPACE/dist/v3"
+      - run: test -f dist/index.html && test -f dist/v2/index.html && test -f dist/v2/precache-manifest.js && test -f dist/v3/index.html && test -f dist/v3/precache-manifest.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
