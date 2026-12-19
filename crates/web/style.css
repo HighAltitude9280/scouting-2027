@@ -428,6 +428,7 @@ table.summary { width: 100%; border-collapse: collapse; font-size: var(--fs-md);
 .next-card h3 { display: flex; align-items: center; gap: 6px; margin: 0; }
 .nm-line { display: flex; align-items: center; gap: 10px; margin: 0; flex-wrap: wrap; }
 .nm-line b { font-size: var(--fs-xl); }
+.nm-open { margin-left: auto; }
 .chip.al-red { color: var(--red-text); border-color: rgba(229,72,77,0.5); background: var(--red-soft); }
 .chip.al-blue { color: var(--blue-text); border-color: rgba(62,139,255,0.5); background: var(--blue-soft); }
 .next-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }

@@ -119,3 +119,14 @@ test('board team cards show our scouting and no dashes', async ({ page }) => {
   await expect(page.getByTestId('card-scout-31091')).toHaveText('Sin scouting todavía');
   await expect(page.locator('.robot-cards')).not.toContainText('—');
 });
+
+test('analysis "Abrir en el board" opens our next match on the board, with the ally card', async ({ page }) => {
+  const { fakeMatches } = await import('./helpers');
+  await mockFtcScout(page, { matches: fakeMatches() });
+  await page.goto('./');
+  await page.getByTestId('tab-analysis').click();
+  await page.getByTestId('next-open-board').click();
+  await expect(page.getByTestId('tab-board')).toHaveClass(/on/);
+  await expect(page.getByTestId('board-match')).toHaveValue('Q2');
+  await expect(page.getByTestId('ally-card-open')).toBeVisible();
+});

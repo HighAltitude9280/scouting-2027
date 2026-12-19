@@ -59,6 +59,11 @@ pub fn App() -> impl IntoView {
     let ready = RwSignal::new(false);
     let failed = RwSignal::new(String::new());
     let tab = RwSignal::new(Tab::Capture);
+    Effect::new(move |_| {
+        if s.open_board.with(Option::is_some) {
+            tab.set(Tab::Board);
+        }
+    });
 
     spawn_local(async move {
         if let Err(e) = db::open().await {

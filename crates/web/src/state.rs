@@ -36,6 +36,8 @@ pub struct AppState {
     pub sync_cfg: RwSignal<(String, String)>,
     /// Bumps when board ops or picklists arrive from other devices.
     pub remote_rev: RwSignal<u32>,
+    /// A match another view asked to open in the board (the shell switches tab).
+    pub open_board: RwSignal<Option<String>>,
 }
 
 impl AppState {
@@ -50,6 +52,7 @@ impl AppState {
             sync: RwSignal::new(SyncStatus::Off),
             sync_cfg: RwSignal::new((String::new(), String::new())),
             remote_rev: RwSignal::new(0),
+            open_board: RwSignal::new(None),
         }
     }
 }

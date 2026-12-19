@@ -190,6 +190,11 @@ pub fn BoardView() -> impl IntoView {
     let schedule = Memo::new(move |_| s.event.with(|e| e.as_ref().map(|e| e.matches.clone()).unwrap_or_default()));
     let label = RwSignal::new(String::new());
     Effect::new(move |_| {
+        if let Some(l) = s.open_board.get() {
+            label.set(l);
+            s.open_board.set(None);
+            return;
+        }
         if !label.get_untracked().is_empty() {
             return;
         }

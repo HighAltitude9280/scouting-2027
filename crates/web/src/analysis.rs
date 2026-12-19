@@ -211,7 +211,12 @@ pub fn AnalysisView() -> impl IntoView {
                         view! {
                             <p class="nm-line"><b>{nm.label.clone()}</b>
                                 <span class=if nm.alliance == Alliance::Red { "chip al-red" } else { "chip al-blue" }>{if nm.alliance == Alliance::Red { "Alianza roja" } else { "Alianza azul" }}</span>
-                                <span class="muted">{when}</span></p>
+                                <span class="muted">{when}</span>
+                                {let l = nm.label.clone(); view! {
+                                    <button type="button" class="primary nm-open" data-testid="next-open-board" on:click=move |_| s.open_board.set(Some(l.clone()))>
+                                        {icon("board")}"Abrir en el board"
+                                    </button>
+                                }}</p>
                             <div class="next-grid">{cards}</div>
                         }.into_any()
                     }
