@@ -10,13 +10,12 @@ use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement, PointerEvent};
 
 use crate::browser::{self, iso_now, now_ms, uuid};
+use crate::field::{cell_at, draw_field, round_rect, side_color};
+use crate::ally::{default_plan, AllyCard};
+use crate::icons::icon;
 use crate::state::state;
 use crate::sync;
 
-const RED: &str = "#e5484d";
-const BLUE: &str = "#3e8bff";
-const GRID: &str = "#333138";
-const GOLD: &str = "#f0b429";
 /// Robot token half-size, in field units (a robot is ~18 in on a 144 in field).
 const ROBOT: f32 = 0.0625;
 
@@ -53,26 +52,6 @@ thread_local! {
     static LAST: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
-fn side_color(s: Side) -> &'static str {
-    match s {
-        Side::Red => RED,
-        Side::Blue => BLUE,
-    }
-}
-
-/// CELL boxes: (side, "up" box?, x, y, w, h) in field units.
-const CELLS: [(Side, bool, f32, f32); 4] = [
-    (Side::Blue, true, 0.335, 0.335),
-    (Side::Blue, false, 0.52, 0.335),
-    (Side::Red, false, 0.335, 0.52),
-    (Side::Red, true, 0.52, 0.52),
-];
-const CELL: f32 = 0.145;
-
-fn cell_at(p: Pt) -> Option<(Side, bool)> {
-    CELLS.iter().find(|(_, _, x, y)| p[0] >= *x && p[0] <= x + CELL && p[1] >= *y && p[1] <= y + CELL).map(|(s, up, _, _)| (*s, *up))
-}
-
 /// Gesture being drawn: stroke colour, its points, and a robot being dragged.
 type Live<'a> = (Option<Side>, &'a [Pt], Option<(u32, Pt)>);
 
@@ -94,67 +73,7 @@ fn draw(canvas: &HtmlCanvasElement, sc: &Scene) {
     let t0 = perf.as_ref().map(|p| p.now()).unwrap_or(0.0);
     let w = f64::from(canvas.width());
     let px = |v: f32| f64::from(v) * w;
-    ctx.set_fill_style_str("#000");
-    ctx.fill_rect(0.0, 0.0, w, w);
-    // Tiles.
-    ctx.set_stroke_style_str(GRID);
-    ctx.set_line_width(w / 400.0);
-    for i in 1..6 {
-        let v = w * f64::from(i) / 6.0;
-        ctx.begin_path();
-        ctx.move_to(v, 0.0);
-        ctx.line_to(v, w);
-        ctx.move_to(0.0, v);
-        ctx.line_to(w, v);
-        ctx.stroke();
-    }
-    // Alliance areas at the walls [supuesto: positions read from the BIOBUZZ field drawing].
-    ctx.set_line_width(w / 130.0);
-    let u = |ctx: &CanvasRenderingContext2d, x0: f32, x1: f32, y0: f32, y1: f32, open_top: bool, c: &str| {
-        ctx.set_stroke_style_str(c);
-        ctx.begin_path();
-        if open_top {
-            ctx.move_to(px(x0), px(y1));
-            ctx.line_to(px(x0), px(y0));
-            ctx.line_to(px(x1), px(y0));
-            ctx.line_to(px(x1), px(y1));
-        } else {
-            ctx.move_to(px(x0), px(y0));
-            ctx.line_to(px(x0), px(y1));
-            ctx.line_to(px(x1), px(y1));
-            ctx.line_to(px(x1), px(y0));
-        }
-        ctx.stroke();
-    };
-    u(&ctx, 0.675, 0.825, 0.0, 0.08, false, BLUE);
-    u(&ctx, 0.175, 0.325, 0.92, 1.0, true, RED);
-    ctx.set_fill_style_str(BLUE);
-    ctx.fill_rect(0.0, 0.0, px(0.012), px(0.165));
-    ctx.set_fill_style_str(RED);
-    ctx.fill_rect(px(0.988), px(0.835), px(0.012), px(0.165));
-    ctx.set_fill_style_str(GOLD);
-    for (x, y) in [(0.333, 0.015), (0.985, 0.333), (0.015, 0.667), (0.667, 0.985)] {
-        ctx.begin_path();
-        let _ = ctx.arc(px(x), px(y), w / 60.0, 0.0, std::f64::consts::TAU);
-        ctx.fill();
-    }
-    // CELL.
-    ctx.set_font(&format!("700 {}px -apple-system, sans-serif", (w / 48.0).round()));
-    ctx.set_text_align("center");
-    ctx.set_text_baseline("middle");
-    for (side, up_box, x, y) in CELLS {
-        let active = up_box == if side == Side::Red { sc.phase.red_up } else { sc.phase.blue_up };
-        let c = side_color(side);
-        ctx.set_line_width(w / 400.0);
-        ctx.set_stroke_style_str(c);
-        if active {
-            ctx.set_fill_style_str(c);
-            ctx.fill_rect(px(x), px(y), px(CELL), px(CELL));
-        }
-        ctx.stroke_rect(px(x), px(y), px(CELL), px(CELL));
-        ctx.set_fill_style_str(if active { "#000" } else { c });
-        let _ = ctx.fill_text(if up_box { "ARRIBA" } else { "ABAJO" }, px(x + CELL / 2.0), px(y + CELL / 2.0));
-    }
+    draw_field(&ctx, w, sc.phase.red_up, sc.phase.blue_up);
     // Start tiles from our scouting (dashed outline).
     let dash = js_sys::Array::of2(&JsValue::from(w / 120.0), &JsValue::from(w / 160.0));
     ctx.set_line_width(w / 300.0);
@@ -205,11 +124,14 @@ fn draw(canvas: &HtmlCanvasElement, sc: &Scene) {
     for (team, p) in robots {
         let c = side_color(team_side(sc.red, team));
         let (x, y, s) = (px(p[0] - ROBOT), px(p[1] - ROBOT), px(ROBOT * 2.0));
-        ctx.set_fill_style_str("#000");
-        ctx.fill_rect(x, y, s, s);
-        ctx.set_line_width(if sc.selected == Some(team) { w / 110.0 } else { w / 220.0 });
+        round_rect(&ctx, x, y, s, s, s / 6.0);
+        ctx.set_fill_style_str(if team_side(sc.red, team) == Side::Red { "#2a1012" } else { "#0e1b33" });
+        ctx.fill();
+        ctx.set_line_width(if sc.selected == Some(team) { w / 110.0 } else { w / 180.0 });
         ctx.set_stroke_style_str(if sc.selected == Some(team) { "#F9FEFC" } else { c });
-        ctx.stroke_rect(x, y, s, s);
+        ctx.stroke();
+        ctx.set_text_align("center");
+        ctx.set_text_baseline("middle");
         ctx.set_fill_style_str("#F9FEFC");
         let _ = ctx.fill_text(&team.to_string(), px(p[0]), px(p[1]));
     }
@@ -299,6 +221,11 @@ pub fn BoardView() -> impl IntoView {
         from_schedule.or_else(|| board.with(|b| b.teams.clone())).unwrap_or_default()
     });
     let red = Memo::new(move |_| teams.with(|t| t.0.clone()));
+    let us = move || s.settings.with(|x| x.team_number);
+    let ours = Memo::new(move |_| teams.with(|(r, b)| r.contains(&us()) || b.contains(&us())));
+    let we_blue = Memo::new(move |_| teams.with(|(_, b)| b.contains(&us())));
+    let ally_open = RwSignal::new(false);
+    let ally_plan = Signal::derive(move || board.with(|b| b.ally.clone()).unwrap_or_else(|| default_plan(&label.get())));
     let summaries = Memo::new(move |_| {
         let code = s.settings.with(|x| x.event_code.clone());
         let recs: Vec<_> = s.records.with(|r| r.iter().filter(|r| r.event_code == code).cloned().collect());
@@ -478,7 +405,17 @@ pub fn BoardView() -> impl IntoView {
                     </datalist>
                 </label>
                 <span class="muted small" data-testid="board-saved">{move || saved.get()}</span>
+                {move || ours.get().then(|| view! {
+                    <button type="button" class="primary ally-open" data-testid="ally-card-open" on:click=move |_| ally_open.set(true)>
+                        {icon("card")}"Tarjeta del aliado"
+                    </button>
+                })}
             </div>
+            {move || ally_open.get().then(|| view! {
+                <AllyCard match_label=Signal::derive(move || label.get()) plan=ally_plan blue=Signal::derive(move || we_blue.get())
+                    on_change=Callback::new(move |p| push(Phase::Auto, Action::Ally { plan: p }))
+                    on_close=Callback::new(move |_| ally_open.set(false)) />
+            })}
             <div class="board-layout">
                 <div class="board-canvas-wrap">
                     <canvas node_ref=canvas_ref class="board-canvas" data-testid="board-canvas"
@@ -509,7 +446,7 @@ pub fn BoardView() -> impl IntoView {
                         }>"Reiniciar"</button>
                         <button type="button" data-testid="board-zoom" on:click=move |_| full.update(|f| *f = !*f)>{move || if full.get() { "Cerrar" } else { "Ampliar" }}</button>
                     </div>
-                    <h4 class="panel-title">"Robots"<span class="muted small">" · toca uno y luego la cancha para ponerlo"</span></h4>
+                    <div class="panel-row"><h4 class="panel-title">"Robots"</h4><span class="hint">"Toca uno y luego la cancha"</span></div>
                     {move || {
                         let (r, b) = teams.get();
                         if r.is_empty() && b.is_empty() {
@@ -523,9 +460,10 @@ pub fn BoardView() -> impl IntoView {
                         }
                     }}
                     <div class="tentative" data-testid="board-tentative">
-                        <span class="muted small">"Resultado tentativo (suma de OPR de temporada)"</span>
+                        <span class="panel-title" title="Suma de OPR de temporada">"Resultado tentativo"</span>
                         <span class="score red">{move || total(Side::Red)}</span>"–"<span class="score blue">{move || total(Side::Blue)}</span>
                     </div>
+                    <h4 class="panel-title">"Equipos"</h4>
                     <div class="robot-cards">
                         {move || {
                             let (r, b) = teams.get();

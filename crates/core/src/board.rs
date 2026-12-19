@@ -66,6 +66,22 @@ pub enum Action {
     Redo { target: String },
     /// Teams of the match when the schedule is not published yet.
     Teams { red: Vec<u32>, blue: Vec<u32> },
+    /// What we ask our ally in this match (the ally card). The latest one wins.
+    /// Older clients cannot parse it and skip it, so it is additive.
+    Ally { plan: AllyPlan },
+}
+
+/// The ally card of one match: our AUTO route and what we ask the ally.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AllyPlan {
+    /// Route id from `tarjeta-aliado.json`.
+    pub route: String,
+    /// The ally must TIP before this many seconds, else go park.
+    pub deadline_s: f32,
+    /// Where the ally parks: `arriba` or `abajo` of the LOADING ZONE.
+    pub park: String,
+    /// CELL the ally shoots at: `fondo` or `publico`.
+    pub cell: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -83,7 +99,7 @@ pub struct Op {
 
 impl Op {
     fn undoable(&self) -> bool {
-        !matches!(self.action, Action::Undo { .. } | Action::Redo { .. } | Action::Teams { .. })
+        !matches!(self.action, Action::Undo { .. } | Action::Redo { .. } | Action::Teams { .. } | Action::Ally { .. })
     }
 }
 
@@ -111,6 +127,7 @@ pub struct PhaseBoard {
 pub struct Board {
     pub phases: BTreeMap<Phase, PhaseBoard>,
     pub teams: Option<(Vec<u32>, Vec<u32>)>,
+    pub ally: Option<AllyPlan>,
 }
 
 impl Board {
@@ -153,6 +170,10 @@ pub fn fold(ops: &[Op]) -> Board {
             board.teams = Some((red.clone(), blue.clone()));
             continue;
         }
+        if let Action::Ally { plan } = &op.action {
+            board.ally = Some(plan.clone());
+            continue;
+        }
         let ph = board.phases.entry(op.phase).or_insert_with(|| PhaseBoard { red_up: true, blue_up: true, ..Default::default() });
         match &op.action {
             Action::Place { team, at } => {
@@ -176,7 +197,7 @@ pub fn fold(ops: &[Op]) -> Board {
                 ph.strokes.clear();
             }
             Action::Reset => *ph = PhaseBoard { red_up: true, blue_up: true, ..Default::default() },
-            Action::Undo { .. } | Action::Redo { .. } | Action::Teams { .. } => {}
+            Action::Undo { .. } | Action::Redo { .. } | Action::Teams { .. } | Action::Ally { .. } => {}
         }
     }
     board

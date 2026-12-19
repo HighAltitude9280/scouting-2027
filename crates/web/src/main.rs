@@ -1,11 +1,13 @@
 //! HighAltitude scouting app (Leptos, WebAssembly).
 
+mod ally;
 mod analysis;
 mod app;
 mod board;
 mod browser;
 mod capture;
 mod db;
+mod field;
 mod fields;
 mod icons;
 mod net;

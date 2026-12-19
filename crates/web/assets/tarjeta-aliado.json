@@ -1,0 +1,294 @@
+{
+  "_doc": "Datos de la tarjeta del aliado (noche del 19-dic). Poses en pulgadas de Pedro, marco ROJO: origen en la esquina roja del lado del publico, x hacia el centro, y hacia la pared del fondo, heading en grados (direccion del intake). El azul es el mismo girado 180 grados alrededor del centro (141.17 - x, 141.17 - y, heading + 180). Fuente: FicThreeTipAuto.java y el visor de AUTOs de Claude. Los valores marcados supuesto se reemplazan en la manana con el gemelo.",
+  "field_in": 141.17,
+  "hive": {
+    "x": 57.8,
+    "cell_mouth_y": {
+      "publico": 49.1,
+      "fondo": 92.0
+    },
+    "cell_back_y": {
+      "publico": 61.2,
+      "fondo": 80.0
+    },
+    "cell_half_width": 10.1
+  },
+  "loading_zone": {
+    "x": [
+      0,
+      11.5
+    ],
+    "y": [
+      94.5,
+      117.2
+    ]
+  },
+  "robot_in": {
+    "length": 16.92,
+    "width": 16.73
+  },
+  "park": {
+    "abajo": [
+      14.0,
+      96.0,
+      180
+    ],
+    "arriba": [
+      14.0,
+      115.5,
+      180
+    ]
+  },
+  "ally_deadline_s": {
+    "value": 20,
+    "fuente": "supuesto: hora limite del TIP del aliado en PLAYOFFS; falta medirla con el gemelo de PLAYOFFS"
+  },
+  "routes": [
+    {
+      "id": "qualis-lado",
+      "name": "Qualis · tiro 3 de lado",
+      "us": [
+        {
+          "pose": [
+            57.8,
+            8.46,
+            270
+          ],
+          "label": "Salida pegado a la pared"
+        },
+        {
+          "pose": [
+            57.8,
+            8.46,
+            270
+          ],
+          "label": "Tiro 1 → CELL del publico (TIP 1)",
+          "shot": "publico"
+        },
+        {
+          "pose": [
+            12.8,
+            47.19,
+            180
+          ],
+          "label": "FLOWER lateral"
+        },
+        {
+          "pose": [
+            27.22,
+            119.18,
+            135
+          ],
+          "label": "Tiro 2 → CELL del fondo",
+          "shot": "fondo"
+        },
+        {
+          "pose": [
+            47.19,
+            128.2,
+            90
+          ],
+          "label": "FLOWER del fondo"
+        },
+        {
+          "pose": [
+            27.22,
+            119.18,
+            135
+          ],
+          "label": "Tiro 3 → CELL del fondo (TIP 2)",
+          "shot": "fondo"
+        },
+        {
+          "pose": "park",
+          "label": "PARK"
+        }
+      ],
+      "ask_ally": "Solo PARK al final, en la punta contraria a la nuestra"
+    },
+    {
+      "id": "qualis-pared",
+      "name": "Qualis · tiro 3 en pared",
+      "us": [
+        {
+          "pose": [
+            57.8,
+            8.46,
+            270
+          ],
+          "label": "Salida pegado a la pared"
+        },
+        {
+          "pose": [
+            57.8,
+            8.46,
+            270
+          ],
+          "label": "Tiro 1 → CELL del publico (TIP 1)",
+          "shot": "publico"
+        },
+        {
+          "pose": [
+            12.8,
+            47.19,
+            180
+          ],
+          "label": "FLOWER lateral"
+        },
+        {
+          "pose": [
+            27.22,
+            119.18,
+            135
+          ],
+          "label": "Tiro 2 → CELL del fondo",
+          "shot": "fondo"
+        },
+        {
+          "pose": [
+            47.19,
+            128.2,
+            90
+          ],
+          "label": "FLOWER del fondo"
+        },
+        {
+          "pose": [
+            57.8,
+            132.71,
+            90
+          ],
+          "label": "Tiro 3 pegado a la pared del fondo (TIP 2), si da tiempo",
+          "shot": "fondo"
+        },
+        {
+          "pose": "park",
+          "label": "PARK"
+        }
+      ],
+      "ask_ally": "Solo PARK al final, en la punta contraria a la nuestra"
+    },
+    {
+      "id": "playoffs",
+      "name": "PLAYOFFS con aliado",
+      "us": [
+        {
+          "pose": [
+            57.8,
+            8.46,
+            270
+          ],
+          "label": "Salida pegado a la pared"
+        },
+        {
+          "pose": [
+            57.8,
+            8.46,
+            270
+          ],
+          "label": "Tiro 1 → CELL del publico (TIP 1)",
+          "shot": "publico"
+        },
+        {
+          "pose": [
+            12.8,
+            47.19,
+            180
+          ],
+          "label": "FLOWER lateral"
+        },
+        {
+          "pose": [
+            15.69,
+            30.73,
+            210
+          ],
+          "label": "Espera viendo la CELL del publico"
+        },
+        {
+          "pose": [
+            15.69,
+            30.73,
+            210
+          ],
+          "label": "Tiro → CELL del publico",
+          "shot": "publico"
+        },
+        {
+          "pose": [
+            8.5,
+            14.0,
+            270
+          ],
+          "label": "GARDEN"
+        },
+        {
+          "pose": [
+            15.69,
+            30.73,
+            210
+          ],
+          "label": "Tiro → CELL del publico (TIP 3)",
+          "shot": "publico"
+        },
+        {
+          "pose": "park",
+          "label": "PARK abajo"
+        }
+      ],
+      "ally": [
+        {
+          "pose": [
+            24.84,
+            132.71,
+            90
+          ],
+          "label": "Salida del aliado"
+        },
+        {
+          "pose": [
+            24.84,
+            120.0,
+            90
+          ],
+          "label": "Espera nuestro TIP 1"
+        },
+        {
+          "pose": [
+            27.22,
+            119.18,
+            135
+          ],
+          "label": "Tira sus 4 a la CELL del fondo",
+          "shot": "fondo"
+        },
+        {
+          "pose": [
+            47.19,
+            128.2,
+            90
+          ],
+          "label": "FLOWER del fondo"
+        },
+        {
+          "pose": [
+            27.22,
+            119.18,
+            135
+          ],
+          "label": "Tira → CELL del fondo (TIP 2)",
+          "shot": "fondo"
+        },
+        {
+          "pose": "park",
+          "label": "PARK arriba"
+        }
+      ],
+      "ask_ally": "Haz tu TIP en la CELL del fondo antes de X s; si no llegas, vete al PARK arriba y libera tu lado de tiro (nosotros vamos a ayudar ahi)"
+    }
+  ],
+  "ally_shoot_after_s": {
+    "value": 9.5,
+    "fuente": "gemelo 19-dic, AUTO Fic Pared (50 semillas por alianza): p95 del TIP 1 = 7.01 s rojo, 6.73 s azul (y 7.26 s en otra corrida de 30) + 2 s, redondeado arriba. Desde aqui el aliado puede tirar a la CELL del fondo."
+  }
+}

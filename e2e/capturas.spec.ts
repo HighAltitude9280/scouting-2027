@@ -42,6 +42,13 @@ for (const size of sizes) {
     if (await page.getByTestId('ally-card-open').count()) {
       await page.getByTestId('ally-card-open').click();
       await shot('tarjeta-aliado');
+      if (size.name === 'celular') {
+        // The card is a fixed sheet: grow the screen to its height to see all of it.
+        const h = await page.locator('.ally-card').evaluate((e) => Math.ceil(e.getBoundingClientRect().height));
+        await page.setViewportSize({ width: size.width, height: Math.max(size.height, h) });
+        await shot('tarjeta-aliado-completa', false);
+        await page.setViewportSize({ width: size.width, height: size.height });
+      }
       await page.getByTestId('ally-card-close').click();
     }
 

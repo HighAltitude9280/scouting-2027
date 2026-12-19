@@ -128,3 +128,30 @@ fn picklist_keeps_order_moves_and_tracks_the_draft() {
     let json = serde_json::to_value(&p2).unwrap();
     assert_eq!(serde_json::from_value::<Picklist>(json).unwrap(), p2);
 }
+
+fn plan(deadline_s: f32, park: &str) -> AllyPlan {
+    AllyPlan { route: "playoffs".into(), deadline_s, park: park.into(), cell: "fondo".into() }
+}
+
+#[test]
+fn the_latest_ally_card_wins_and_board_undo_does_not_touch_it() {
+    let ops = vec![
+        op("a", 1.0, "me", Phase::Auto, Action::Ally { plan: plan(20.0, "arriba") }),
+        op("b", 2.0, "me", Phase::Auto, Action::Stroke { side: Side::Red, points: vec![[0.0, 0.0], [1.0, 1.0]] }),
+        op("c", 3.0, "other", Phase::Auto, Action::Ally { plan: plan(15.0, "abajo") }),
+    ];
+    let b = fold(&ops);
+    assert_eq!(b.ally, Some(plan(15.0, "abajo")));
+    assert_eq!(undo_target(&ops, Phase::Auto, "me").as_deref(), Some("b"), "undo skips the ally card");
+    assert_eq!(undo_target(&ops, Phase::Auto, "other"), None);
+}
+
+#[test]
+fn an_ally_op_round_trips_through_json_and_an_old_op_still_parses() {
+    let o = op("a", 1.0, "me", Phase::Auto, Action::Ally { plan: plan(12.5, "abajo") });
+    let j = serde_json::to_value(&o).unwrap();
+    assert_eq!(j["type"], "ally");
+    assert_eq!(serde_json::from_value::<Op>(j).unwrap(), o);
+    let old = serde_json::json!({"id":"x","board":"MXTOQ:Q1","phase":"auto","at":1.0,"device":"d","type":"erase"});
+    assert!(serde_json::from_value::<Op>(old).is_ok());
+}
