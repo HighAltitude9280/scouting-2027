@@ -41,7 +41,7 @@ for (const size of sizes) {
     await shot('board', false);
     if (await page.getByTestId('ally-card-open').count()) {
       await page.getByTestId('ally-card-open').click();
-      await shot('tarjeta-aliado');
+      await shot('tarjeta-aliado', false);
       if (size.name === 'celular') {
         // The card is a fixed sheet: grow the screen to its height to see all of it.
         const h = await page.locator('.ally-card').evaluate((e) => Math.ceil(e.getBoundingClientRect().height));
