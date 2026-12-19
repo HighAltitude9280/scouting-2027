@@ -59,6 +59,28 @@ test('the QR modal shows a code whose payload is one of ours', async ({ page }) 
   expect(await img.getAttribute('data-payload')).toMatch(/^HA1\|[0-9a-f-]+\|1\|\d+\|/);
 });
 
+test('a long record splits into QR parts and "Siguiente" walks through them', async ({ page }) => {
+  await mockFtcScout(page);
+  await page.goto('./');
+  await page.getByTestId('new-record').click();
+  await fillCompleteRecord(page, { match: 'Q13', alliance: 'Roja', team: 21803, scout: 'Mila' });
+  let seed = 7;
+  const words = Array.from({ length: 400 }, () => { seed = (seed * 48271) % 2147483647; return seed.toString(36); });
+  await page.getByTestId('f-notes').fill(words.join(' '));
+  await page.getByTestId('close-editor').click();
+  await page.getByTestId('tab-transfer').click();
+  await page.getByTestId('show-qr').click();
+  const modal = page.getByTestId('qr-modal');
+  await expect(modal.getByRole('heading')).toContainText('parte 1 de');
+  const next = modal.getByRole('button', { name: 'Siguiente', exact: true });
+  await expect(next).toBeEnabled();
+  const first = await page.getByTestId('qr-image').getAttribute('data-payload');
+  await next.click();
+  await expect(modal.getByRole('heading')).toContainText('parte 2 de');
+  expect(await page.getByTestId('qr-image').getAttribute('data-payload')).toMatch(/^HA1\|[0-9a-f-]+\|2\|\d+\|/);
+  expect(await page.getByTestId('qr-image').getAttribute('data-payload')).not.toEqual(first);
+});
+
 test('an incomplete record still gets a QR and says what it lacks', async ({ page }) => {
   await mockFtcScout(page);
   await page.goto('./');

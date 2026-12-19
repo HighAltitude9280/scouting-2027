@@ -168,7 +168,7 @@ fn QrModal(title: String, parts: Vec<String>, on_close: Callback<()>) -> impl In
                 })}
                 <div class="row">
                     <button type="button" disabled=move || i.get() == 0 on:click=move |_| i.update(|x| *x = x.saturating_sub(1))>"Anterior"</button>
-                    <button type="button" disabled=move || i.get() + 1 >= total on:click=move |_| i.update(|x| *x += 1)>"Siguiente"</button>
+                    <button type="button" disabled=move || { i.get() + 1 >= total } on:click=move |_| i.update(|x| *x += 1)>"Siguiente"</button>
                     <button type="button" class="primary" on:click=move |_| on_close.run(())>"Listo"</button>
                 </div>
             </div>
