@@ -54,6 +54,9 @@ for (const size of sizes) {
 
     await page.getByTestId('tab-pit').click();
     await shot('pit');
+    await page.getByTestId('pit-teams').getByRole('button', { name: /24094/ }).click();
+    await shot('pit-editor', false);
+    await page.getByTestId('pit-close').click();
     await page.getByTestId('tab-transfer').click();
     await shot('pasar-datos');
     await page.getByTestId('tab-analysis').click();

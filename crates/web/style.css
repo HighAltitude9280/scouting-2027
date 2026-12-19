@@ -203,6 +203,7 @@ h3 { margin: 2px 0 8px; font-size: var(--fs-lg); font-weight: 750; }
 .phase-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: stretch; }
 .phase-fields > .field { background: var(--s2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
 .phase-fields > .field.type-int { align-items: center; text-align: center; }
+.phase-fields > .field.type-int.key-team_number { align-items: stretch; text-align: left; }
 .phase-fields > .field.type-text, .phase-fields > .field.type-tile { grid-column: span 1; }
 .phase-fields.pit { grid-template-columns: repeat(2, 1fr); }
 .stepper { display: flex; align-items: center; justify-content: center; gap: 14px; }
