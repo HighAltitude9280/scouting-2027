@@ -6,3 +6,4 @@ playwright-report/
 .env.*
 *.tsbuildinfo
 /target
+docs/capturas/v3-wip/

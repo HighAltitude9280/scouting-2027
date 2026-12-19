@@ -7,6 +7,7 @@ mod browser;
 mod capture;
 mod db;
 mod fields;
+mod icons;
 mod net;
 mod perf;
 mod picklist;

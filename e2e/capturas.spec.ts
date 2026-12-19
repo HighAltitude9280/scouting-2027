@@ -19,7 +19,9 @@ for (const size of sizes) {
     test.setTimeout(120_000);
     const out = `docs/capturas/${dir}`;
     mkdirSync(out, { recursive: true });
-    const shot = (name: string, fullPage = true) => page.screenshot({ path: `${out}/${size.name}-${name}.png`, fullPage });
+    // Phones: what the screen shows (fixed bars break full-page shots); larger: the whole page.
+    const shot = (name: string, fullPage = size.name !== 'celular') =>
+      page.screenshot({ path: `${out}/${size.name}-${name}.png`, fullPage, animations: 'disabled' });
     await page.setViewportSize({ width: size.width, height: size.height });
     await mockFtcScout(page, { matches: fakeMatches() });
     await page.goto('./');
