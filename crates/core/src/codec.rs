@@ -31,8 +31,23 @@ fn err<T>(msg: &str) -> Result<T, CodecError> {
 
 pub fn encode_record_qr(r: &MatchRecord, max_len: usize) -> Result<Vec<String>, CodecError> {
     let json = serde_json::to_string(r).expect("record serializes");
-    let data = lz_str::compress_to_encoded_uri_component(json.as_str());
-    let header_len = format!("{QR_PREFIX}|{}|99|99|", r.record_id).len();
+    chunk_qr(QR_PREFIX, &r.record_id, &json, max_len)
+}
+
+/// Pit QRs: prefix `HP1`, id = the pit key (`<EVENT>-<team>`). Photos never travel by QR;
+/// `photo_files` keeps their names so the receiver can keep the photos it already has.
+const PIT_QR_PREFIX: &str = "HP1";
+
+pub fn encode_pit_qr(p: &PitRecord, max_len: usize) -> Result<Vec<String>, CodecError> {
+    let mut light = p.clone();
+    light.photos.clear();
+    let json = serde_json::to_string(&light).expect("pit serializes");
+    chunk_qr(PIT_QR_PREFIX, &p.key(), &json, max_len)
+}
+
+fn chunk_qr(prefix: &str, id: &str, json: &str, max_len: usize) -> Result<Vec<String>, CodecError> {
+    let data = lz_str::compress_to_encoded_uri_component(json);
+    let header_len = format!("{prefix}|{id}|99|99|").len();
     let room = max_len.saturating_sub(header_len);
     if room < 50 {
         return err("QR demasiado chico");
@@ -46,8 +61,15 @@ pub fn encode_record_qr(r: &MatchRecord, max_len: usize) -> Result<Vec<String>, 
     Ok(chunks
         .iter()
         .enumerate()
-        .map(|(i, c)| format!("{QR_PREFIX}|{}|{}|{total}|{c}", r.record_id, i + 1))
+        .map(|(i, c)| format!("{prefix}|{id}|{}|{total}|{c}", i + 1))
         .collect())
+}
+
+/// What a complete set of QR parts turned out to be.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Scanned {
+    Match(MatchRecord),
+    Pit(PitRecord),
 }
 
 #[derive(Debug, Default)]
@@ -67,12 +89,20 @@ impl QrAssembler {
         Self::default()
     }
 
+    /// Match QRs only (the TypeScript app's format).
     pub fn add(&mut self, text: &str) -> Result<Option<MatchRecord>, CodecError> {
+        match self.add_any(text)? {
+            Some(Scanned::Match(r)) => Ok(Some(r)),
+            Some(Scanned::Pit(_)) => err("Este QR es de pit"),
+            None => Ok(None),
+        }
+    }
+
+    /// Match or pit QRs.
+    pub fn add_any(&mut self, text: &str) -> Result<Option<Scanned>, CodecError> {
         let not_ours = || CodecError("Este QR no es de la app de scouting".into());
         let mut it = text.trim().splitn(5, '|');
-        if it.next() != Some(QR_PREFIX) {
-            return Err(not_ours());
-        }
+        let prefix = it.next().filter(|p| *p == QR_PREFIX || *p == PIT_QR_PREFIX).ok_or_else(not_ours)?;
         let id = it.next().filter(|s| !s.is_empty()).ok_or_else(not_ours)?;
         let part: usize = it.next().and_then(|s| s.parse().ok()).ok_or_else(not_ours)?;
         let total: usize = it.next().and_then(|s| s.parse().ok()).ok_or_else(not_ours)?;
@@ -86,7 +116,11 @@ impl QrAssembler {
         let damaged = || CodecError("QR incompleto o dañado".into());
         let wide = lz_str::decompress_from_encoded_uri_component(joined.as_str()).ok_or_else(damaged)?;
         let json = String::from_utf16(&wide).map_err(|_| damaged())?;
-        serde_json::from_str(&json).map(Some).map_err(|_| damaged())
+        if prefix == PIT_QR_PREFIX {
+            serde_json::from_str(&json).map(|p| Some(Scanned::Pit(p))).map_err(|_| damaged())
+        } else {
+            serde_json::from_str(&json).map(|r| Some(Scanned::Match(r))).map_err(|_| damaged())
+        }
     }
 
     pub fn progress(&self, id: &str) -> Option<(usize, usize)> {
@@ -177,6 +211,18 @@ pub fn merge_matches(mine: &[MatchRecord], incoming: &[MatchRecord]) -> MergeRes
 }
 
 /// Pits merge by event and team; newer wins.
+/// A newer pit that lists a photo it does not carry (it came by QR) keeps the copy we had.
 pub fn merge_pits(mine: &[PitRecord], incoming: &[PitRecord]) -> MergeResult<PitRecord> {
-    merge_by(mine, incoming, PitRecord::key, |r| r.updated_at.as_str())
+    let mut out = merge_by(mine, incoming, PitRecord::key, |r| r.updated_at.as_str());
+    for r in &mut out.records {
+        let Some(old) = mine.iter().find(|m| m.key() == r.key()) else { continue };
+        for name in r.photo_files.clone() {
+            if !r.photos.contains_key(&name) {
+                if let Some(data) = old.photos.get(&name) {
+                    r.photos.insert(name, data.clone());
+                }
+            }
+        }
+    }
+    out
 }

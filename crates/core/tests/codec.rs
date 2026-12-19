@@ -92,3 +92,31 @@ fn merge_pits_by_event_and_team_newer_wins() {
     let got: Vec<(Option<u32>, &str)> = m.records.iter().map(|r| (r.team_number, r.notes.as_str())).collect();
     assert_eq!(got, [(Some(1), "y"), (Some(2), "z")]);
 }
+
+#[test]
+fn pit_qr_round_trips_without_photos_and_match_reader_refuses_it() {
+    let mut p = PitRecord { team_number: Some(2694), team_name: "Botbusters".into(), notes: "intake bueno".into(), photo_files: vec!["a.jpg".into()], updated_at: "2026-12-19T10:00:00Z".into(), ..pit() };
+    p.photos.insert("a.jpg".into(), "data:image/jpeg;base64,AAAA".into());
+    let parts = scouting_core::codec::encode_pit_qr(&p, DEFAULT_QR_MAX).unwrap();
+    assert!(parts[0].starts_with(&format!("HP1|{}|1|", p.key())), "{}", parts[0]);
+    let mut asm = QrAssembler::new();
+    let mut out = None;
+    for part in parts.iter().rev() {
+        out = asm.add_any(part).unwrap();
+    }
+    let expected = PitRecord { photos: Default::default(), ..p.clone() };
+    assert_eq!(out, Some(scouting_core::codec::Scanned::Pit(expected)));
+    let one = scouting_core::codec::encode_pit_qr(&PitRecord { team_number: Some(1), ..pit() }, DEFAULT_QR_MAX).unwrap();
+    assert!(QrAssembler::new().add(&one[0]).is_err());
+}
+
+#[test]
+fn a_newer_pit_from_a_qr_keeps_the_photos_we_already_had() {
+    let mut mine = PitRecord { team_number: Some(2694), photo_files: vec!["a.jpg".into()], updated_at: "2026-12-19T09:00:00Z".into(), ..pit() };
+    mine.photos.insert("a.jpg".into(), "data:image/jpeg;base64,AAAA".into());
+    let incoming = PitRecord { notes: "nuevo".into(), updated_at: "2026-12-19T10:00:00Z".into(), photos: Default::default(), ..mine.clone() };
+    let m = merge_pits(&[mine.clone()], &[incoming]);
+    assert_eq!(m.updated, 1);
+    assert_eq!(m.records[0].notes, "nuevo");
+    assert_eq!(m.records[0].photos, mine.photos);
+}

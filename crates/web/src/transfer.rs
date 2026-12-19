@@ -2,11 +2,11 @@
 
 use leptos::prelude::*;
 use leptos::task::spawn_local;
-use scouting_core::codec::{decode_bundle, encode_bundle, encode_record_qr, Bundle, QrAssembler, DEFAULT_QR_MAX};
+use scouting_core::codec::{decode_bundle, encode_bundle, encode_pit_qr, encode_record_qr, Bundle, QrAssembler, Scanned, DEFAULT_QR_MAX};
 use scouting_core::csv::{matches_from_csv, matches_to_csv, pits_to_csv};
 use scouting_core::qr::qr_data_url;
 use scouting_core::validate::missing_required;
-use scouting_core::MatchRecord;
+use scouting_core::{MatchRecord, PitRecord};
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use wasm_bindgen::JsCast;
@@ -20,6 +20,7 @@ use crate::state::{import, mark_exported, state};
 pub fn TransferView() -> impl IntoView {
     let s = state();
     let qr_for: RwSignal<Option<MatchRecord>> = RwSignal::new(None);
+    let pit_qr_for: RwSignal<Option<PitRecord>> = RwSignal::new(None);
     let scanning = RwSignal::new(false);
     let message = RwSignal::new(String::new());
     let code = move || s.settings.get().event_code;
@@ -104,6 +105,27 @@ pub fn TransferView() -> impl IntoView {
                             <p class="muted small" data-testid="qr-empty">{format!("No hay registros de match de {code} en este iPad. Si capturaste con otro evento, cámbialo en Ajustes.")}</p>
                         })
                     }}
+                    <h4>"QR de pit (sin fotos)"</h4>
+                    <ul class="record-list compact">
+                        {move || {
+                            let code = s.settings.get().event_code;
+                            s.pits.get().into_iter().filter(|p| p.event_code == code).map(|p| {
+                                let label = format!("{} · {}", p.team_number.map(|n| n.to_string()).unwrap_or_default(), p.team_name);
+                                let photos = (!p.photo_files.is_empty()).then(|| view! {
+                                    <span class="muted small">{format!("{} foto(s): van solo en el archivo", p.photo_files.len())}</span>
+                                });
+                                view! {
+                                    <li><span class="rl-main"><span class="rl-team">{label}</span>{photos}</span>
+                                    <button type="button" data-testid="show-pit-qr" on:click=move |_| pit_qr_for.set(Some(p.clone()))>"Mostrar QR"</button></li>
+                                }
+                            }).collect_view()
+                        }}
+                    </ul>
+                    {move || {
+                        let code = s.settings.get().event_code;
+                        let none = !s.pits.get().iter().any(|p| p.event_code == code);
+                        none.then(|| view! { <p class="muted small" data-testid="pit-qr-empty">{format!("No hay registros de pit de {code} en este iPad.")}</p> })
+                    }}
                 </div>
                 <div class="card">
                     <h3>"Recibir"</h3>
@@ -114,22 +136,28 @@ pub fn TransferView() -> impl IntoView {
                     </label>
                 </div>
             </div>
-            {move || qr_for.get().map(|r| view! { <QrModal record=r on_close=Callback::new(move |id: String| {
-                qr_for.set(None);
-                spawn_local(async move { mark_exported(s, vec![id]).await });
-            }) /> })}
+            {move || qr_for.get().map(|r| {
+                let title = format!("{} · {}", r.match_label, r.team_number.map(|n| n.to_string()).unwrap_or_default());
+                let id = r.record_id.clone();
+                view! { <QrModal title=title parts=encode_record_qr(&r, DEFAULT_QR_MAX).unwrap_or_default() on_close=Callback::new(move |_| {
+                    qr_for.set(None);
+                    let id = id.clone();
+                    spawn_local(async move { mark_exported(s, vec![id]).await });
+                }) /> }
+            })}
+            {move || pit_qr_for.get().map(|p| {
+                let title = format!("Pit {} · {}", p.team_number.map(|n| n.to_string()).unwrap_or_default(), p.team_name);
+                view! { <QrModal title=title parts=encode_pit_qr(&p, DEFAULT_QR_MAX).unwrap_or_default() on_close=Callback::new(move |_| pit_qr_for.set(None)) /> }
+            })}
             {move || scanning.get().then(|| view! { <Scanner on_close=Callback::new(move |_| scanning.set(false)) message=message /> })}
         </section>
     }
 }
 
 #[component]
-fn QrModal(record: MatchRecord, on_close: Callback<String>) -> impl IntoView {
-    let parts = encode_record_qr(&record, DEFAULT_QR_MAX).unwrap_or_default();
+fn QrModal(title: String, parts: Vec<String>, on_close: Callback<()>) -> impl IntoView {
     let total = parts.len();
     let i = RwSignal::new(0usize);
-    let title = format!("{} · {}", record.match_label, record.team_number.map(|n| n.to_string()).unwrap_or_default());
-    let id = record.record_id.clone();
     let parts2 = parts.clone();
     view! {
         <div class="modal" role="dialog" data-testid="qr-modal">
@@ -141,7 +169,7 @@ fn QrModal(record: MatchRecord, on_close: Callback<String>) -> impl IntoView {
                 <div class="row">
                     <button type="button" disabled=move || i.get() == 0 on:click=move |_| i.update(|x| *x = x.saturating_sub(1))>"Anterior"</button>
                     <button type="button" disabled=move || i.get() + 1 >= total on:click=move |_| i.update(|x| *x += 1)>"Siguiente"</button>
-                    <button type="button" class="primary" on:click=move |_| on_close.run(id.clone())>"Listo"</button>
+                    <button type="button" class="primary" on:click=move |_| on_close.run(())>"Listo"</button>
                 </div>
             </div>
         </div>
@@ -198,11 +226,18 @@ fn Scanner(on_close: Callback<()>, message: RwSignal<String>) -> impl IntoView {
             x.insert(text.clone());
         });
         let id = text.split('|').nth(1).unwrap_or("").to_string();
-        match asm.try_update_value(|a| a.add(&text)).unwrap_or(Ok(None)) {
-            Ok(Some(rec)) => {
+        match asm.try_update_value(|a| a.add_any(&text)).unwrap_or(Ok(None)) {
+            Ok(Some(Scanned::Match(rec))) => {
                 let label = format!("{} · {}", rec.match_label, rec.team_number.map(|n| n.to_string()).unwrap_or_default());
                 spawn_local(async move {
                     message.set(import(s, vec![rec], vec![]).await);
+                    status.set(format!("Recibido {label}. Escanea el siguiente o cierra."));
+                });
+            }
+            Ok(Some(Scanned::Pit(pit))) => {
+                let label = format!("pit {} · {}", pit.team_number.map(|n| n.to_string()).unwrap_or_default(), pit.team_name);
+                spawn_local(async move {
+                    message.set(import(s, vec![], vec![pit]).await);
                     status.set(format!("Recibido {label}. Escanea el siguiente o cierra."));
                 });
             }

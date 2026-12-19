@@ -44,3 +44,21 @@ test('analysis shows season OPR for all 19 teams and our next match with scoutin
   await expect(next).toContainText('Rival 22322');
   await expect(next).toContainText('Inicio AUTO: C2');
 });
+
+test('a pit record gets its own QR, without the photos', async ({ page }) => {
+  await mockFtcScout(page);
+  await page.goto('./');
+  await page.getByTestId('tab-transfer').click();
+  await expect(page.getByTestId('pit-qr-empty')).toBeVisible();
+  await page.getByTestId('tab-pit').click();
+  await page.getByTestId('pit-teams').getByRole('button', { name: /24094/ }).click();
+  await page.getByTestId('f-drivetrain').getByRole('button', { name: 'Mecanum' }).click();
+  await page.getByTestId('pit-photo').setInputFiles({ name: 'robot.png', mimeType: 'image/png', buffer: photo() });
+  await expect(page.getByTestId('pit-thumbs').locator('img')).toHaveCount(1);
+  await page.getByTestId('pit-close').click();
+  await page.getByTestId('tab-transfer').click();
+  await page.getByTestId('show-pit-qr').click();
+  const payload = (await page.getByTestId('qr-image').getAttribute('data-payload')) ?? '';
+  expect(payload).toMatch(/^HP1\|MXTOQ-24094\|1\|1\|/);
+  expect(payload.length).toBeLessThanOrEqual(900);
+});
