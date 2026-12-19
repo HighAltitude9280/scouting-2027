@@ -351,6 +351,13 @@ table.summary { width: 100%; border-collapse: collapse; font-size: var(--fs-md);
 .tag.avoid { color: var(--bad); border-color: rgba(255,107,112,0.55); background: rgba(229,72,77,0.1); }
 
 
+/* ---------- Settings: cards in two columns ---------- */
+.view.settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+.view.settings > h2, .view.settings > p { grid-column: 1 / -1; }
+.view.settings .card.form { max-width: none; }
+.view.settings .card h3 { margin-bottom: 0; }
+@media (max-width: 700px) { .view.settings { grid-template-columns: minmax(0, 1fr); } }
+
 /* ---------- Board panel bits ---------- */
 .panel-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .hint { color: var(--text-2); font-size: var(--fs-sm); }

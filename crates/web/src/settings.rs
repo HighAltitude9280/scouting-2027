@@ -29,7 +29,7 @@ pub fn SettingsView() -> impl IntoView {
     let url = RwSignal::new(u0);
     let key = RwSignal::new(k0);
     view! {
-        <section class="view">
+        <section class="view settings">
             <h2>"Ajustes"</h2>
             <div class="card form">
                 <label class="field">
