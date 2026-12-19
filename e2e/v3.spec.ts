@@ -43,6 +43,7 @@ for (const vp of [{ width: 1180, height: 820 }, { width: 390, height: 844 }]) {
     await page.getByTestId('ally-card-open').click();
     const card = page.getByTestId('ally-card');
     await expect(card).toBeVisible();
+    await expect(page.getByTestId('ally-for')).toHaveText('Para 22572 · Tlaztec');
     await expect(page.getByTestId('ally-ask')).toContainText('Haz tu TIP antes de los 20 s; si no, vete a estacionar y libera tu lado de tiro.');
     await page.getByTestId('ally-deadline-minus').click();
     await page.getByTestId('ally-deadline-minus').click();

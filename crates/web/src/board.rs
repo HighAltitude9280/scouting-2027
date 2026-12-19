@@ -229,6 +229,15 @@ pub fn BoardView() -> impl IntoView {
     let ours = Memo::new(move |_| teams.with(|(r, b)| r.contains(&us()) || b.contains(&us())));
     let we_blue = Memo::new(move |_| teams.with(|(_, b)| b.contains(&us())));
     let ally_open = RwSignal::new(false);
+    // Our partner(s) in this match, with names, for the ally card header.
+    let partners = Signal::derive(move || {
+        let (r, b) = teams.get();
+        let mine = if b.contains(&us()) { b } else { r };
+        mine.into_iter().filter(|t| *t != us()).map(|t| {
+            let name = s.event.with(|e| e.as_ref().and_then(|e| e.teams.iter().find(|x| x.team_number == t).map(|x| x.name.clone()))).unwrap_or_default();
+            (t, name)
+        }).collect::<Vec<_>>()
+    });
     let ally_plan = Signal::derive(move || board.with(|b| b.ally.clone()).unwrap_or_else(|| default_plan(&label.get())));
     let summaries = Memo::new(move |_| {
         let code = s.settings.with(|x| x.event_code.clone());
@@ -416,7 +425,7 @@ pub fn BoardView() -> impl IntoView {
                 })}
             </div>
             {move || ally_open.get().then(|| view! {
-                <AllyCard match_label=Signal::derive(move || label.get()) plan=ally_plan blue=Signal::derive(move || we_blue.get())
+                <AllyCard match_label=Signal::derive(move || label.get()) partners=partners plan=ally_plan blue=Signal::derive(move || we_blue.get())
                     on_change=Callback::new(move |p| push(Phase::Auto, Action::Ally { plan: p }))
                     on_close=Callback::new(move |_| ally_open.set(false)) />
             })}

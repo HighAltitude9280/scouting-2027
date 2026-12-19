@@ -152,6 +152,8 @@ fn draw_card(canvas: &HtmlCanvasElement, route: &Route, plan: &AllyPlan, blue: b
 #[component]
 pub fn AllyCard(
     match_label: Signal<String>,
+    /// Our alliance partner(s): number and name.
+    partners: Signal<Vec<(u32, String)>>,
     #[prop(into)] plan: Signal<AllyPlan>,
     /// Our alliance is blue.
     #[prop(into)]
@@ -204,6 +206,12 @@ pub fn AllyCard(
                     <div>
                         <p class="label-caps">"Tarjeta del aliado"</p>
                         <h2>{move || match_label.get()} <span class="ally-side">{move || if blue.get() { "Alianza azul" } else { "Alianza roja" }}</span></h2>
+                        <p class="ally-for" data-testid="ally-for">{move || {
+                            let p = partners.get();
+                            if p.is_empty() { String::new() } else {
+                                format!("Para {}", p.iter().map(|(n, name)| if name.is_empty() { n.to_string() } else { format!("{n} · {name}") }).collect::<Vec<_>>().join(", "))
+                            }
+                        }}</p>
                     </div>
                     <button type="button" class="ghost icon-btn" data-testid="ally-card-close" aria-label="Cerrar" on:click=move |_| on_close.run(())>{icon("close")}</button>
                 </header>
