@@ -29,10 +29,10 @@ for (const size of sizes) {
     await shot('captura-vacia');
 
     await page.getByTestId('new-record').click();
-    await shot('captura-nueva');
+    await shot('captura-nueva', false);
     await fillCompleteRecord(page, { match: 'Q1', alliance: 'Roja', team: 22322, scout: 'Ana' });
     await page.getByTestId('phase-teleop').click();
-    await shot('captura-llena');
+    await shot('captura-llena', false);
     await page.getByTestId('close-editor').click();
     await shot('captura-lista');
 

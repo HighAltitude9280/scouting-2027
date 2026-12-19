@@ -102,6 +102,7 @@ pub fn App() -> impl IntoView {
                                     class=move || { if tab.get() == t { "tab on" } else { "tab" } } on:click=move |_| tab.set(t)>
                                     {icon(ico)}
                                     <span class="tab-label">{label}</span>
+                                    <span class="tab-short">{if id == "transfer" { "Pasar" } else { label }}</span>
                                     {move || (t == Tab::Transfer && s.unexported.get() > 0).then(|| view! { <span class="dot">{s.unexported.get()}</span> })}
                                 </button>
                             }).into_iter().collect_view()}

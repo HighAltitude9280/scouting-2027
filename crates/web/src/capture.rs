@@ -12,6 +12,7 @@ use serde_json::Value;
 
 use crate::browser::{confirm, iso_now, now_ms, uuid};
 use crate::fields::FieldInput;
+use crate::icons::icon;
 use crate::state::{save_match, state};
 
 /// Counters replaced by the shot pad (derived from the shot log).
@@ -64,7 +65,13 @@ pub fn CaptureView() -> impl IntoView {
                             <button type="button" class="primary" data-testid="new-record"
                                 on:click=move |_| open_new(s.settings.get_untracked().scout_name)>"+ Nuevo registro"</button>
                         </div>
-                        {move || mine().is_empty().then(|| view! { <p class="muted">"Todavía no hay registros en este dispositivo."</p> })}
+                        {move || mine().is_empty().then(|| view! {
+                            <div class="empty" data-testid="empty-records">
+                                {icon("match")}
+                                <h3>"Todavía no hay registros en este dispositivo"</h3>
+                                <p>"Toca " <b>"+ Nuevo registro"</b> " para scoutear el siguiente match. Se guarda en este iPad aunque no haya red."</p>
+                            </div>
+                        })}
                         <ul class="record-list" data-testid="record-list">
                             {move || mine().into_iter().map(|r| {
                                 let missing = missing_required(&r).len();
@@ -74,14 +81,16 @@ pub fn CaptureView() -> impl IntoView {
                                 let label = format!("{} · {}", r.match_label, r.team_number.map(|n| n.to_string()).unwrap_or_default());
                                 let cls = match r.alliance { Some(Alliance::Red) => "red", Some(Alliance::Blue) => "blue", None => "" };
                                 view! {
-                                    <li data-testid="record-item">
+                                    <li data-testid="record-item" class=cls>
                                         <span class="rl-main">
-                                            <b>{if r.match_label.is_empty() { "¿match?".to_string() } else { r.match_label.clone() }}</b>
-                                            " · " {r.team_number.map(|n| n.to_string()).unwrap_or_else(|| "¿equipo?".into())} " · "
-                                            <span class=cls>{alliance_label(r.alliance)}</span> " · "
-                                            {format!("{:.1} pts", robot_points(&r).total)}
+                                            <span class="rl-match">{if r.match_label.is_empty() { "¿match?".to_string() } else { r.match_label.clone() }}</span>
+                                            <span class="rl-team">{r.team_number.map(|n| n.to_string()).unwrap_or_else(|| "¿equipo?".into())}</span>
+                                            <span class=format!("rl-alliance {cls}")>{alliance_label(r.alliance)}</span>
+                                            <span class="rl-pts">{format!("{:.1} pts", robot_points(&r).total)}</span>
+                                            <span class="rl-scout muted small">{r.scout_name.clone()}</span>
                                         </span>
-                                        <span class={if missing > 0 { "badge warn" } else { "badge ok" }}>
+                                        <span class={if missing > 0 { "chip warn" } else { "chip ok" }}>
+                                            {icon(if missing > 0 { "alert" } else { "check" })}
                                             {if missing > 0 { format!("Falta completar ({missing})") } else { "Completo".into() }}
                                         </span>
                                         <button type="button" on:click=move |_| { rec.set(r2.clone()); editing.set(Some(id.clone())); }>"Editar"</button>
@@ -113,6 +122,21 @@ enum Phase {
 }
 
 impl Phase {
+    fn title(self) -> &'static str {
+        match self {
+            Phase::Auto => "AUTO · 30 s",
+            Phase::Teleop => "TELEOP · 2:00",
+            Phase::Endgame => "ENDGAME",
+        }
+    }
+    fn from_id(id: &str) -> Option<Phase> {
+        match id {
+            "auto" => Some(Phase::Auto),
+            "teleop" => Some(Phase::Teleop),
+            "endgame" => Some(Phase::Endgame),
+            _ => None,
+        }
+    }
     fn id(self) -> &'static str {
         match self {
             Phase::Auto => "auto",
@@ -168,10 +192,30 @@ fn Editor(rec: RwSignal<MatchRecord>, on_close: Callback<()>, on_next: Callback<
 
     let alliance_field = field("alliance");
 
+    // A "missing" chip opens the field's phase, scrolls to it and flashes it.
+    let go_to = move |label: &str| {
+        let Some(f) = schema().match_fields.iter().find(|f| f.required && f.label == label).cloned() else { return };
+        if let Some(p) = f.phase.as_deref().and_then(Phase::from_id) {
+            phase.set(p);
+        }
+        spawn_local(async move {
+            crate::browser::sleep_ms(30).await;
+            let doc = crate::browser::document();
+            let el = doc.query_selector(&format!(".key-{}", f.key)).ok().flatten();
+            if let Some(el) = el {
+                el.scroll_into_view();
+                let base = el.class_name().replace(" flash", "");
+                el.set_class_name(&format!("{base} flash"));
+                crate::browser::sleep_ms(1300).await;
+                el.set_class_name(&base);
+            }
+        });
+    };
+
     view! {
         <section class="view editor" data-testid="editor">
-            <div class="header-row">
-                <label class="field">
+            <div class="header-row editor-head">
+                <label class="field key-match_label">
                     <span class="field-label">"Match"<span class="req">" *"</span></span>
                     <input data-testid="f-match_label" list="match-labels" placeholder="Q12"
                         prop:value=move || rec.with(|r| r.match_label.clone())
@@ -181,7 +225,7 @@ fn Editor(rec: RwSignal<MatchRecord>, on_close: Callback<()>, on_next: Callback<
                     </datalist>
                 </label>
                 <FieldInput field=alliance_field value=value_of("alliance") on_change=Callback::new(move |v| set_key("alliance".into(), v)) />
-                <div class="field" role="group" aria-labelledby="team-label">
+                <div class="field key-team_number" role="group" aria-labelledby="team-label">
                     <span class="field-label" id="team-label">"Equipo"<span class="req">" *"</span></span>
                     {move || {
                         let teams = alliance_teams.get();
@@ -206,7 +250,7 @@ fn Editor(rec: RwSignal<MatchRecord>, on_close: Callback<()>, on_next: Callback<
                     </datalist>
                     {move || team_name().map(|n| view! { <span class="help">{n}</span> })}
                 </div>
-                <label class="field">
+                <label class="field key-scout_name">
                     <span class="field-label">"Scout"<span class="req">" *"</span></span>
                     <input data-testid="f-scout_name" prop:value=move || rec.with(|r| r.scout_name.clone())
                         on:input=move |ev| set_key("scout_name".into(), Value::from(event_target_value(&ev))) />
@@ -219,7 +263,7 @@ fn Editor(rec: RwSignal<MatchRecord>, on_close: Callback<()>, on_next: Callback<
                         on:click=move |_| phase.set(p)>{label}</button>
                 }).into_iter().collect_view()}
                 <span class="pts" data-testid="points">
-                    {move || { let p = pts.get(); format!("{:.1} pts (AUTO {:.1} · TELEOP {:.1} · END {:.1})", p.total, p.auto, p.teleop, p.endgame) }}
+                    {move || { let p = pts.get(); view! { <b>{format!("{:.1} pts", p.total)}</b> {format!(" (AUTO {:.1} · TELEOP {:.1} · END {:.1})", p.auto, p.teleop, p.endgame)} } }}
                 </span>
             </nav>
 
@@ -234,27 +278,52 @@ fn Editor(rec: RwSignal<MatchRecord>, on_close: Callback<()>, on_next: Callback<
                     let fields: Vec<Field> = schema().match_fields.iter()
                         .filter(|f| f.key != "schema_version" && f.key != "record_id" && f.phase.as_deref() == Some(p.id()) && !SHOT_DERIVED.contains(&f.key.as_str()))
                         .cloned().collect();
+                    let input = move |f: Field| {
+                        let key = f.key.clone();
+                        let k2 = key.clone();
+                        let val = Signal::derive(move || rec.with(|r| serde_json::to_value(r).ok().and_then(|v| v.get(&k2).cloned()).unwrap_or(Value::Null)));
+                        view! { <FieldInput field=f value=val on_change=Callback::new(move |v| set_key(key.clone(), v)) /> }
+                    };
+                    let (counters, rest): (Vec<Field>, Vec<Field>) = fields.into_iter().partition(|f| f.kind == "int");
+                    let phase_pts = move || { let x = pts.get(); match p { Phase::Auto => x.auto, Phase::Teleop => x.teleop, Phase::Endgame => x.endgame } };
                     view! {
-                        {pad.map(|sp| view! { <ShotPad rec=rec phase=sp on_shot=Callback::new(move |(m, pc)| shot(sp, m, pc)) on_undo=Callback::new(move |_| undo(sp)) /> })}
-                        <div class="phase-fields">
-                            {fields.into_iter().map(|f| {
-                                let key = f.key.clone();
-                                let k2 = key.clone();
-                                let val = Signal::derive(move || rec.with(|r| serde_json::to_value(r).ok().and_then(|v| v.get(&k2).cloned()).unwrap_or(Value::Null)));
-                                view! { <FieldInput field=f value=val on_change=Callback::new(move |v| set_key(key.clone(), v)) /> }
-                            }).collect_view()}
+                        <div class="phase-head">
+                            <span class="phase-name">{p.title()}</span>
+                            <span class="phase-pts">{move || format!("{:.1} pts", phase_pts())}</span>
                         </div>
+                        {pad.map(|sp| view! {
+                            <p class="label-caps">"Tiros a la CELL"</p>
+                            <ShotPad rec=rec phase=sp on_shot=Callback::new(move |(m, pc)| shot(sp, m, pc)) on_undo=Callback::new(move |_| undo(sp)) />
+                        })}
+                        {(!counters.is_empty()).then(|| view! {
+                            <p class="label-caps">"Contadores"</p>
+                            <div class="phase-fields counters">{counters.into_iter().map(input).collect_view()}</div>
+                        })}
+                        {(!rest.is_empty()).then(|| view! {
+                            <p class="label-caps">"Detalles"</p>
+                            <div class="phase-fields">{rest.into_iter().map(input).collect_view()}</div>
+                        })}
                     }
                 }}
             </div>
 
             <footer class="editor-foot">
-                <span class=move || { if missing.get().is_empty() { "badge ok" } else { "badge warn" } } data-testid="missing">
+                <div class="missing-box" data-testid="missing">
                     {move || {
                         let m = missing.get();
-                        if m.is_empty() { "Completo · guardado en este iPad".to_string() } else { format!("Falta completar ({}): {}", m.len(), m.join(", ")) }
+                        if m.is_empty() {
+                            view! { <span class="badge ok">{icon("check")}"Completo · guardado en este iPad"</span> }.into_any()
+                        } else {
+                            view! {
+                                <span class="badge warn">{icon("alert")}{format!("Falta completar ({}):", m.len())}</span>
+                                {m.into_iter().map(|label| {
+                                    let l2 = label.clone();
+                                    view! { <button type="button" class="chip warn" data-testid="missing-chip" on:click=move |_| go_to(&l2)>{label}</button> }
+                                }).collect_view()}
+                            }.into_any()
+                        }
                     }}
-                </span>
+                </div>
                 <button type="button" data-testid="close-editor" on:click=move |_| on_close.run(())>"Volver a la lista"</button>
                 <button type="button" class="primary" data-testid="next-record" disabled=move || !missing.get().is_empty()
                     on:click=move |_| on_next.run(())>"Guardar y siguiente"</button>
@@ -295,8 +364,10 @@ fn ShotPad(rec: RwSignal<MatchRecord>, phase: ShotPhase, on_shot: Callback<(bool
                 {move || {
                     let (att, made, pol, nec, acc, cycles) = stats();
                     view! {
-                        "Intentados " <b>{att}</b> " · Dentro " <b>{made}</b> {format!(" (POLLEN {pol}, NECTAR {nec}) · Acierto ")} <b>{acc}</b>
-                        {(phase == ShotPhase::Teleop).then(|| view! { " · Ciclos " <b>{cycles}</b> })}
+                        <span>"Intentados " <b>{att}</b></span>
+                        <span>" · Dentro " <b>{made}</b> {format!(" (POLLEN {pol}, NECTAR {nec})")}</span>
+                        <span>" · Acierto " <b>{acc}</b></span>
+                        {(phase == ShotPhase::Teleop).then(|| view! { <span>" · Ciclos " <b>{cycles}</b></span> })}
                     }
                 }}
             </div>

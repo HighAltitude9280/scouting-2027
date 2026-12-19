@@ -206,7 +206,7 @@ pub fn FieldInput(field: Field, #[prop(into)] value: Signal<Value>, on_change: C
     // Only text-like inputs get a <label>: wrapping buttons in one would make a tap on the
     // field name press the first option.
     let is_text = ["text", "float", "int_list", "float_list", "string_list", "string"].contains(&field.kind.as_str()) || field.key == "team_number";
-    let class = format!("field type-{}", field.kind);
+    let class = format!("field type-{} key-{}", field.kind, field.key);
     if is_text {
         view! { <label class=class>{body}</label> }.into_any()
     } else {
