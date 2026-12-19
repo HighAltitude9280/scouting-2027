@@ -18,6 +18,29 @@ fn trace_moves_the_robot_to_the_end_of_its_path() {
 }
 
 #[test]
+fn a_new_op_is_stamped_after_every_op_already_seen() {
+    let seen = vec![
+        op("a", 100.0, "d1", Phase::Auto, Action::Cell { side: Side::Red, up: false }),
+        op("b", 100.0, "d2", Phase::Auto, Action::Cell { side: Side::Red, up: true }),
+    ];
+    assert!(stamp_after(100.0, &seen) > 100.0, "same millisecond as the newest op: still after it");
+    assert!(stamp_after(40.0, &seen) > 100.0, "a clock behind the ops still lands after them");
+    assert_eq!(stamp_after(250.0, &seen), 250.0, "a clock ahead keeps its own time");
+    assert_eq!(stamp_after(7.0, &[]), 7.0);
+}
+
+#[test]
+fn three_taps_in_the_same_millisecond_keep_their_order() {
+    // Random ids sort the other way round; the stamps must still put the last tap last.
+    let mut ops = Vec::new();
+    for (id, up) in [("z", false), ("y", false), ("a", true)] {
+        let at = stamp_after(100.0, &ops);
+        ops.push(op(id, at, "d1", Phase::Auto, Action::Cell { side: Side::Red, up }));
+    }
+    assert!(fold(&ops).phase(Phase::Auto).red_up, "the newest tap wins");
+}
+
+#[test]
 fn the_same_ops_in_any_arrival_order_give_the_same_board() {
     let mut ops = vec![
         op("x", 5.0, "d2", Phase::Auto, Action::Stroke { side: Side::Blue, points: vec![[0.1, 0.1], [0.2, 0.2]] }),

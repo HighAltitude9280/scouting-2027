@@ -143,6 +143,14 @@ pub fn ordered(ops: &[Op]) -> Vec<&Op> {
     v
 }
 
+/// The time stamp for a new op: `now`, or just after the newest op already seen.
+/// Two taps in the same millisecond would otherwise tie and be ordered by their
+/// random ids, so the newest tap could lose.
+pub fn stamp_after(now: f64, seen: &[Op]) -> f64 {
+    let last = seen.iter().map(|o| o.at).fold(f64::NEG_INFINITY, f64::max);
+    if now > last { now } else { last + 0.001 }
+}
+
 /// Ops that count after undo/redo.
 fn effective(ops: &[&Op]) -> HashSet<String> {
     let mut undone: HashSet<String> = HashSet::new();

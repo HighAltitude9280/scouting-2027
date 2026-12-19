@@ -3,7 +3,7 @@
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use scouting_core::analysis::team_summaries;
-use scouting_core::board::{board_key, fold, redo_target, simplify, tile_center, undo_target, Action, Board, Op, Phase, PhaseBoard, Pt, Side};
+use scouting_core::board::{board_key, fold, redo_target, simplify, stamp_after, tile_center, undo_target, Action, Board, Op, Phase, PhaseBoard, Pt, Side};
 use scouting_core::sync::{Change, Kind};
 use std::cell::RefCell;
 use wasm_bindgen::{JsCast, JsValue};
@@ -271,7 +271,8 @@ pub fn BoardView() -> impl IntoView {
     });
 
     let push = move |p: Phase, action: Action| {
-        let op = Op { id: uuid(), board: key.get_untracked(), phase: p, at: now_ms(), device: device.get_untracked(), action };
+        let at = ops.with_untracked(|o| stamp_after(now_ms(), o));
+        let op = Op { id: uuid(), board: key.get_untracked(), phase: p, at, device: device.get_untracked(), action };
         ops.update(|o| o.push(op.clone()));
         saved.set("Guardando…".into());
         spawn_local(async move {
