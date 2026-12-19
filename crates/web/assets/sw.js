@@ -1,7 +1,7 @@
-// Offline cache for the v2 app. precache-manifest.js (generated at build) sets
+// Offline cache for the v3 app. precache-manifest.js (generated at build) sets
 // self.PRECACHE (file list) and self.CACHE_VERSION.
 importScripts('precache-manifest.js');
-const CACHE = 'scouting-v2-' + self.CACHE_VERSION;
+const CACHE = 'scouting-v3-' + self.CACHE_VERSION;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(self.PRECACHE)).then(() => self.skipWaiting()));
@@ -10,7 +10,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('scouting-v2-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('scouting-v3-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
