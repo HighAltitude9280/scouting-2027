@@ -26,9 +26,12 @@ test('the empty record list says what to do', async ({ page }) => {
 
 async function openOurMatch(page: import('@playwright/test').Page, match = 'Q7') {
   await page.getByTestId('tab-board').click();
-  await page.getByTestId('board-match').fill(match);
-  await page.getByTestId('board-match').press('Enter');
-  await page.getByTestId('board-match').blur();
+  const box = page.getByTestId('board-match');
+  // With our matches in the schedule the picker is a dropdown; without a schedule it is typed.
+  if ((await box.evaluate((el) => el.tagName)) === 'SELECT') return box.selectOption(match).then(() => undefined);
+  await box.fill(match);
+  await box.press('Enter');
+  await box.blur();
 }
 
 for (const vp of [{ width: 1180, height: 820 }, { width: 390, height: 844 }]) {
@@ -131,24 +134,51 @@ test('analysis "Abrir en el board" opens our next match on the board, with the a
   await expect(page.getByTestId('ally-card-open')).toBeVisible();
 });
 
-test('board match list offers every match, not only the one in the box, and cards show team names', async ({ page }) => {
+test('board match picker: a dropdown of only our matches, "Otro partido…" to type any, and team names on the cards', async ({ page }) => {
   const { fakeMatches } = await import('./helpers');
-  await mockFtcScout(page, { matches: fakeMatches() });
+  const m = fakeMatches();
+  // A third match without 26333 must not be offered.
+  const q3 = { ...structuredClone(m[1]), id: 3, scheduledStartTime: '2026-12-18T13:00:00.000Z', teams: m[1].teams.map((x: any) => ({ ...x, teamNumber: x.teamNumber === 26333 ? 23897 : x.teamNumber })) };
+  await mockFtcScout(page, { matches: [...m, q3] });
   await page.goto('./');
   await page.getByTestId('tab-board').click();
-  const box = page.getByTestId('board-match');
-  await expect(box).toHaveValue('Q2');
-  // Focus empties the box so the datalist suggests every match; each option says who plays.
-  await box.focus();
-  await expect(box).toHaveValue('');
-  await expect(page.locator('#board-matches option')).toHaveCount(2);
-  await expect(page.locator('#board-matches option[value="Q2"]')).toHaveAttribute('label', /^★ .* · 22322 31091 vs 26333 25845$/);
-  // Leaving without picking puts the match back.
-  await box.blur();
-  await expect(box).toHaveValue('Q2');
-  await box.fill('Q1');
-  await box.press('Enter');
-  await box.blur();
+  const pick = page.getByTestId('board-match');
+  await expect(pick).toHaveJSProperty('tagName', 'SELECT');
+  await expect(pick).toHaveValue('Q2'); // our next unplayed match
+  const options = pick.locator('option');
+  await expect(options).toHaveCount(3); // Q1, Q2 and "Otro partido…"; never Q3
+  await expect(options.nth(0)).toHaveText(/^Q1 · .* · rojo · con 8327 vs 24094 22572 · jugado$/);
+  await expect(options.nth(1)).toHaveText(/^Q2 · .* · azul · con 25845 vs 22322 31091$/);
+  await expect(options.nth(2)).toHaveText('Otro partido…');
+  await pick.selectOption('Q1');
   await expect(page.getByTestId('card-name-24094')).toHaveText('Bellum');
   await expect(page.getByTestId('card-name-8327')).toHaveText('Spartans');
+  await expect(page.getByTestId('ally-card-open')).toBeVisible();
+  // Any other match is typed, then back to the dropdown.
+  await pick.selectOption('__other');
+  const box = page.getByTestId('board-match');
+  await expect(box).toHaveJSProperty('tagName', 'INPUT');
+  await box.fill('P3');
+  await box.press('Enter');
+  await box.blur();
+  await expect(page.getByTestId('board-team-0')).toBeVisible(); // not in the schedule: teams are typed
+  await page.getByTestId('board-match-ours').click();
+  await expect(page.getByTestId('board-match')).toHaveJSProperty('tagName', 'SELECT');
+  await expect(page.getByTestId('board-match')).toHaveValue('P3'); // still on P3, shown at the top
+  await page.getByTestId('board-match').selectOption('Q2');
+  await expect(page.getByTestId('card-name-22322')).toHaveText('BearsRobotics');
+});
+
+test('board opened before FTCScout answers moves to our next match once the schedule arrives', async ({ page }) => {
+  const { fakeMatches } = await import('./helpers');
+  await mockFtcScout(page, { matches: fakeMatches() });
+  // The schedule answers late, as on a slow venue network.
+  await page.route('https://api.ftcscout.org/rest/v1/events/2026/MXTOQ/matches', async (route) => {
+    await new Promise((r) => setTimeout(r, 2500));
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fakeMatches()), headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.goto('./');
+  await page.getByTestId('tab-board').click();
+  await expect(page.getByTestId('board-match')).toHaveValue('Q2', { timeout: 10_000 });
+  await expect(page.getByTestId('board-match')).toHaveJSProperty('tagName', 'SELECT');
 });

@@ -109,7 +109,18 @@ pub async fn load_initial_event(s: AppState, code: &str) {
 /// Live refresh from FTCScout. Returns the message for the user.
 pub async fn refresh_event(s: AppState, code: String) -> String {
     match net::fetch_event(&code, schema().season).await {
-        Ok(live) => {
+        Ok(mut live) => {
+            // A refresh where some team calls failed keeps what the last copy and the snapshot knew.
+            let prev = match s.event.get_untracked().filter(|e| e.code == code) {
+                Some(e) => Some(e),
+                None => db::get_event(&code).await,
+            };
+            if let Some(prev) = prev {
+                scouting_core::ftcscout::keep_known(&mut live, &prev);
+            }
+            if let Some(snap) = net::load_snapshot(&code).await {
+                scouting_core::ftcscout::keep_known(&mut live, &snap);
+            }
             let _ = db::put_event(&live).await;
             let msg = format!("FTCScout actualizado: {} equipos, {} matches.", live.teams.len(), live.matches.len());
             s.event.set(Some(live));

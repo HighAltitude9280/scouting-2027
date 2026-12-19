@@ -71,9 +71,13 @@ for (const size of sizes) {
 }
 
 async function openMatch(page: Page) {
-  await page.getByTestId('board-match').fill('Q2');
-  await page.getByTestId('board-match').press('Enter');
-  await page.getByTestId('board-match').blur();
+  const box = page.getByTestId('board-match');
+  if ((await box.evaluate((el) => el.tagName)) === 'SELECT') await box.selectOption('Q2');
+  else {
+    await box.fill('Q2');
+    await box.press('Enter');
+    await box.blur();
+  }
   const first = page.getByTestId('board-team-0');
   if (await first.isVisible().catch(() => false)) {
     for (const [i, t] of ['22322', '31091', '26333', '25845'].entries()) await page.getByTestId(`board-team-${i}`).fill(t);

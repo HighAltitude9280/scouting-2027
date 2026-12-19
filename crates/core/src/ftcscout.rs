@@ -150,6 +150,20 @@ pub fn parse_snapshot(s: &Value) -> EventData {
 
 /// Builds the event from live API responses (already fetched). `teams` pairs each event team
 /// entry with its `teams/<n>` info and `quick-stats` (either may be missing: a 404).
+/// Fills what a live refresh lost (a team whose `teams/<n>` or quick-stats call failed, e.g. a 429)
+/// from an older copy of the same event, so a partial refresh never blanks names or season OPR.
+pub fn keep_known(live: &mut EventData, prev: &EventData) {
+    for t in &mut live.teams {
+        let Some(old) = prev.teams.iter().find(|o| o.team_number == t.team_number) else { continue };
+        if t.name.is_empty() {
+            t.name.clone_from(&old.name);
+        }
+        if t.season_opr.is_none() {
+            t.season_opr = old.season_opr;
+        }
+    }
+}
+
 pub fn build_live_event(code: &str, ev: &Value, teams: &[(Value, Option<Value>, Option<Value>)], matches: &[Value], now: &str) -> EventData {
     let mut list: Vec<EventTeam> = teams
         .iter()

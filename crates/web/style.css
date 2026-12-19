@@ -289,6 +289,8 @@ table.summary { width: 100%; border-collapse: collapse; font-size: var(--fs-md);
 /* ---------- Strategy board ---------- */
 .board-head { display: flex; align-items: end; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
 .field.inline { max-width: 220px; }
+.board-head .field.inline { max-width: 100%; }
+.board-head select[data-testid="board-match"] { width: min(440px, 100%); }
 .board-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
 .board-layout > * { min-width: 0; }
 .board-canvas-wrap { display: flex; justify-content: center; padding: 10px; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-lg); }

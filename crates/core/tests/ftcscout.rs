@@ -1,4 +1,4 @@
-use scouting_core::ftcscout::{build_live_event, match_label, parse_matches, parse_snapshot, Source};
+use scouting_core::ftcscout::{build_live_event, keep_known, match_label, parse_matches, parse_snapshot, Source};
 use serde_json::{json, Value};
 
 fn fixture() -> Value {
@@ -66,4 +66,24 @@ fn a_team_without_season_stats_gets_none() {
     let ev = build_live_event("X", &json!({"code": "X", "name": "X"}), &[(json!({"teamNumber": 1, "stats": null}), Some(json!({"name": "Uno"})), None)], &[], "now");
     assert_eq!(ev.teams[0].name, "Uno");
     assert!(ev.teams[0].event_opr.is_none() && ev.teams[0].season_opr.is_none());
+}
+
+#[test]
+fn a_refresh_that_lost_a_team_keeps_its_name_and_season_opr_from_the_previous_copy() {
+    let prev = parse_snapshot(&snapshot());
+    let known = prev.teams.iter().find(|t| t.team_number == 24094).unwrap().clone();
+    assert!(!known.name.is_empty() && known.season_opr.is_some());
+    // FTCScout answered the event but not teams/24094 nor its quick-stats (e.g. a 429).
+    let teams: Vec<(Value, Option<Value>, Option<Value>)> = vec![
+        (json!({ "teamNumber": 24094, "stats": null }), None, None),
+        (json!({ "teamNumber": 26333, "stats": null }), Some(json!({ "name": "Nuevo nombre" })), None),
+    ];
+    let mut live = build_live_event("MXTOQ", &json!({ "name": "Toluca" }), &teams, &[], "2026-12-19T15:00:00Z");
+    keep_known(&mut live, &prev);
+    let t = live.teams.iter().find(|t| t.team_number == 24094).unwrap();
+    assert_eq!(t.name, known.name);
+    assert_eq!(t.season_opr, known.season_opr);
+    // What FTCScout did send wins over the old copy.
+    assert_eq!(live.teams.iter().find(|t| t.team_number == 26333).unwrap().name, "Nuevo nombre");
+    assert_eq!(live.source, Source::Live);
 }

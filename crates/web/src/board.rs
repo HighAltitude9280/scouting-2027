@@ -187,17 +187,30 @@ pub fn BoardView() -> impl IntoView {
     spawn_local(async move { device.set(sync::device_id().await) });
 
     // Which match: our next one if the schedule has it, else what the user types.
-    // The match input empties on focus: a datalist only suggests options that match what the
-    // input holds, so with "Q5" in it the list showed only Q5. Blur puts the match back.
+    // With our matches in the schedule the picker is a dropdown of only those; "Otro partido…"
+    // (or no schedule yet) switches to typing any label, e.g. a playoff FTCScout has not posted.
     let schedule = Memo::new(move |_| s.event.with(|e| e.as_ref().map(|e| e.matches.clone()).unwrap_or_default()));
+    let ours_list = Memo::new(move |_| {
+        let us = s.settings.with(|x| x.team_number);
+        schedule.with(|m| m.iter().filter(|m| m.red.contains(&us) || m.blue.contains(&us)).cloned().collect::<Vec<_>>())
+    });
+    let typing = RwSignal::new(false);
     let label = RwSignal::new(String::new());
+    // Until someone picks a match, the board follows the schedule: opened before FTCScout
+    // answered it showed Q1, and must move to our next match when the schedule arrives.
+    let auto = RwSignal::new(true);
+    let pick = move |l: String| {
+        auto.set(false);
+        label.set(l);
+    };
     Effect::new(move |_| {
         if let Some(l) = s.open_board.get() {
-            label.set(l);
+            typing.set(false);
+            pick(l);
             s.open_board.set(None);
             return;
         }
-        if !label.get_untracked().is_empty() {
+        if !auto.get_untracked() {
             return;
         }
         let team = s.settings.with(|x| x.team_number);
@@ -414,12 +427,36 @@ pub fn BoardView() -> impl IntoView {
         <button type="button" data-testid=id class=move || if mode.get() == m { "on" } else { "" } on:click=move |_| mode.set(m)>{text}</button>
     };
 
-    let match_focus = move |ev: web_sys::FocusEvent| event_target::<web_sys::HtmlInputElement>(&ev).set_value("");
-    let match_blur = move |ev: web_sys::FocusEvent| {
-        let el = event_target::<web_sys::HtmlInputElement>(&ev);
-        if el.value().trim().is_empty() {
-            el.set_value(&label.get_untracked());
+    const OTHER: &str = "__other";
+    let match_picked = move |ev: web_sys::Event| {
+        let v = event_target_value(&ev);
+        if v == OTHER {
+            typing.set(true);
+        } else {
+            pick(v);
         }
+    };
+    let match_options = move || {
+        let us = s.settings.with(|x| x.team_number);
+        let cur = label.get();
+        let list = ours_list.get();
+        let join = |v: &[u32]| v.iter().map(u32::to_string).collect::<Vec<_>>().join(" ");
+        let mut opts: Vec<AnyView> = Vec::new();
+        if !list.iter().any(|m| m.label == cur) {
+            opts.push(view! { <option value=cur.clone() selected=true>{cur.clone()}</option> }.into_any());
+        }
+        for m in list {
+            let red = m.red.contains(&us);
+            let (own, rival) = if red { (&m.red, &m.blue) } else { (&m.blue, &m.red) };
+            let ally: Vec<u32> = own.iter().copied().filter(|t| *t != us).collect();
+            let time = m.scheduled_start_time.as_deref().map(|t| format!(" · {}", crate::analysis::local_time(t))).unwrap_or_default();
+            let done = if m.played { " · jugado" } else { "" };
+            let text = format!("{}{time} · {} · con {} vs {}{done}", m.label, if red { "rojo" } else { "azul" }, join(&ally), join(rival));
+            let sel = m.label == cur;
+            opts.push(view! { <option value=m.label.clone() selected=sel>{text}</option> }.into_any());
+        }
+        opts.push(view! { <option value=OTHER>"Otro partido…"</option> }.into_any());
+        opts.collect_view()
     };
 
     view! {
@@ -427,27 +464,26 @@ pub fn BoardView() -> impl IntoView {
             <div class="board-head">
                 <label class="field inline">
                     <span class="field-label">"Partido"</span>
-                    <input data-testid="board-match" list="board-matches" prop:value=move || label.get()
-                        placeholder=move || label.get()
-                        on:focus=match_focus
-                        on:blur=match_blur
-                        on:change=move |ev| {
-                            let v = event_target_value(&ev).trim().to_uppercase();
-                            if !v.is_empty() { label.set(v) }
-                        } />
+                    {move || if typing.get() || ours_list.with(Vec::is_empty) {
+                        view! {
+                            <input data-testid="board-match" list="board-matches"
+                                placeholder=move || if typing.get() { label.get() } else { "Q12".into() }
+                                prop:value=move || if typing.get() { String::new() } else { label.get() }
+                                on:change=move |ev| {
+                                    let v = event_target_value(&ev).trim().to_uppercase();
+                                    if !v.is_empty() { pick(v) }
+                                } />
+                        }.into_any()
+                    } else {
+                        view! { <select data-testid="board-match" on:change=match_picked>{match_options}</select> }.into_any()
+                    }}
                     <datalist id="board-matches">
-                        {move || {
-                            let us = s.settings.with(|x| x.team_number);
-                            schedule.get().into_iter().map(|m| {
-                                let star = if m.red.contains(&us) || m.blue.contains(&us) { "★ " } else { "" };
-                                let time = m.scheduled_start_time.as_deref().map(|t| format!("{} · ", crate::analysis::local_time(t))).unwrap_or_default();
-                                let join = |v: &[u32]| v.iter().map(u32::to_string).collect::<Vec<_>>().join(" ");
-                                let text = format!("{star}{time}{} vs {}", join(&m.red), join(&m.blue));
-                                view! { <option value=m.label.clone() label=text></option> }
-                            }).collect_view()
-                        }}
+                        {move || schedule.get().into_iter().map(|m| view! { <option value=m.label.clone()></option> }).collect_view()}
                     </datalist>
                 </label>
+                {move || (typing.get() && !ours_list.with(Vec::is_empty)).then(|| view! {
+                    <button type="button" data-testid="board-match-ours" on:click=move |_| typing.set(false)>"Nuestros partidos"</button>
+                })}
                 <span class="muted small" data-testid="board-saved">{move || saved.get()}</span>
                 {move || ours.get().then(|| view! {
                     <button type="button" class="primary ally-open" data-testid="ally-card-open" on:click=move |_| ally_open.set(true)>
