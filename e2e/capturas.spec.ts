@@ -60,6 +60,7 @@ for (const size of sizes) {
     await page.getByTestId('summary').waitFor();
     await shot('analisis');
     await page.getByTestId('tab-picklist').click();
+    await page.locator('.pick-row').first().waitFor();
     await shot('picklist');
     await page.getByTestId('tab-settings').click();
     await shot('ajustes');

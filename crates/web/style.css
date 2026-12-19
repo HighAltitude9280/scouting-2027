@@ -405,10 +405,42 @@ table.summary { width: 100%; border-collapse: collapse; font-size: var(--fs-md);
   .fact b { font-size: 17px; }
 }
 
-/* Desktop (≥1280 px): analysis side by side, wider tables. */
+/* ---------- Analysis ---------- */
+.next-card h3 { display: flex; align-items: center; gap: 6px; margin: 0; }
+.nm-line { display: flex; align-items: center; gap: 10px; margin: 0; flex-wrap: wrap; }
+.nm-line b { font-size: var(--fs-xl); }
+.chip.al-red { color: var(--red-text); border-color: rgba(229,72,77,0.5); background: var(--red-soft); }
+.chip.al-blue { color: var(--blue-text); border-color: rgba(62,139,255,0.5); background: var(--blue-soft); }
+.next-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.team-card .tc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.team-card .tc-name { color: var(--text-2); font-size: var(--fs-sm); }
+.team-card .kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; margin: 4px 0; }
+.team-card .kv div { display: flex; flex-direction: column; }
+.team-card .kv span { color: var(--text-3); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; }
+.filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; padding: 10px; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.search { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; min-width: 0; background: var(--s0); border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 0 10px; color: var(--text-3); }
+.search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search input { border: 0; background: transparent; padding: 8px 0; min-height: 40px; box-shadow: none !important; font-size: var(--fs-md); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip.filter { background: var(--s2); color: var(--text-2); font-weight: 650; }
+.chip.filter.on { background: var(--accent-soft); color: var(--ok); border-color: var(--accent-line); }
+.count { margin-left: auto; }
+.summary td.rk { color: var(--text-3); font-weight: 700; text-align: left; }
+.summary th:first-child { text-align: left; }
+.summary td.team { text-align: left; }
+.summary td.team b { display: block; font-size: var(--fs-md); }
+.summary td.team span { display: block; color: var(--text-2); font-size: 12px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+.summary td.no-scout { text-align: center; color: var(--text-3); font-size: var(--fs-sm); letter-spacing: 0.06em; background: repeating-linear-gradient(135deg, transparent 0 8px, rgba(255,255,255,0.015) 8px 16px); }
+.summary td.muted { color: var(--text-2); }
+.spark { display: inline-flex; vertical-align: middle; }
+.none { color: var(--text-3); font-size: var(--fs-sm); font-weight: 600; }
+.small-chip { min-height: 24px; padding: 1px 8px; font-size: 12px; }
+.glossary { margin-top: 10px; }
+.pick-team b { display: flex; align-items: center; gap: 8px; }
+.pick-stat > .tier, .pick-stat > .none { align-self: flex-start; }
+
+/* Desktop (≥1280 px): sticky table header. */
 @media (min-width: 1280px) {
-  .view.analysis { display: grid; grid-template-columns: minmax(320px, 1fr) 2fr; gap: 0 18px; align-items: start; }
-  .view.analysis > h2, .view.analysis > .table-wrap, .view.analysis > .toolbar, .view.analysis > .filters { grid-column: 1 / -1; }
   .summary th { position: sticky; top: 0; }
 }
 
@@ -463,7 +495,9 @@ table.summary { width: 100%; border-collapse: collapse; font-size: var(--fs-md);
   .shot-buttons { grid-template-columns: 1fr 1fr; }
   .shot { min-height: 66px; font-size: 18px; }
   .tile { width: 40px; height: 40px; }
-  .team-grid, .next-grid { grid-template-columns: 1fr 1fr; }
+  .team-grid { grid-template-columns: 1fr 1fr; }
+  .next-grid { grid-template-columns: 1fr; }
+  .count { margin-left: 0; }
   .board-layout { grid-template-columns: minmax(0, 1fr); }
   .board-canvas-wrap { padding: 6px; }
   .board-canvas { width: 100%; }

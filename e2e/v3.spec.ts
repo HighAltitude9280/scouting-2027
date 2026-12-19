@@ -76,3 +76,32 @@ test('the ally card button only shows in a match of ours', async ({ page }) => {
   await expect(page.getByTestId('robot-8327')).toBeVisible();
   await expect(page.getByTestId('ally-card-open')).toHaveCount(0);
 });
+
+test('analysis: tier chips, picklist tag, search, quick filter, sort, and no dash rows', async ({ page }) => {
+  const { fakeMatches, fillCompleteRecord } = await import('./helpers');
+  await mockFtcScout(page, { matches: fakeMatches() });
+  await page.goto('./');
+  await page.getByTestId('new-record').click();
+  await fillCompleteRecord(page, { match: 'Q1', alliance: 'Roja', team: 22322, scout: 'Ana' });
+  await page.getByTestId('close-editor').click();
+  await page.getByTestId('tab-picklist').click();
+  await page.getByTestId('pick-tag-24094').selectOption('TOP');
+  await expect(page.getByTestId('picklist-saved')).toHaveText('Guardado en este dispositivo');
+  await page.getByTestId('tab-analysis').click();
+  const rows = page.getByTestId('summary').locator('tbody tr');
+  await expect(rows).toHaveCount(19);
+  await expect(page.getByTestId('row-24094')).toContainText('S 40.8');
+  await expect(page.getByTestId('row-24094')).toContainText('TOP');
+  await expect(page.getByTestId('summary')).not.toContainText('—');
+  await expect(page.getByTestId('row-8327')).toContainText('Sin scouting');
+  await page.getByTestId('analysis-search').fill('bears');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('22322');
+  await page.getByTestId('analysis-search').fill('');
+  await page.getByRole('button', { name: 'Con scouting' }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(page.getByTestId('analysis-count')).toHaveText('1/19');
+  await page.getByRole('button', { name: 'Con scouting' }).click();
+  await page.locator('th', { hasText: 'Mundial' }).click();
+  await expect(rows.first()).toContainText('24094'); // best world rank (#1313)
+});
