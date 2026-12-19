@@ -88,7 +88,7 @@ button:focus-visible, .file-btn:focus-within { outline: 2px solid var(--accent);
 .tabs::-webkit-scrollbar { display: none; }
 .tab {
   flex: 0 0 auto; background: transparent; border: 1px solid transparent; color: var(--text-2); font-size: 14px; font-weight: 600;
-  min-height: 38px; padding: 6px 11px; border-radius: 9px; gap: 7px;
+  min-height: var(--tap); padding: 6px 11px; border-radius: 9px; gap: 7px;
 }
 .tab:hover:not(:disabled) { color: var(--text); background: var(--s2); border-color: transparent; }
 .tab.on { color: var(--text); background: var(--s3); border-color: var(--line-2); box-shadow: inset 0 -2px 0 var(--accent); }
@@ -169,7 +169,7 @@ h3 { margin: 2px 0 8px; font-size: var(--fs-lg); font-weight: 750; }
 .rl-team { font-weight: 700; }
 .rl-pts { color: var(--text-2); font-size: var(--fs-sm); }
 .rl-alliance { font-size: var(--fs-sm); font-weight: 700; }
-.record-list li > button { min-height: 40px; padding: 6px 12px; background: var(--s3); }
+.record-list li > button { min-height: var(--tap); padding: 6px 14px; background: var(--s3); }
 
 /* ---------- Capture editor ---------- */
 .header-row { display: grid; grid-template-columns: 1fr 1.2fr 1.6fr 1.2fr; gap: 12px 16px; align-items: start; }
@@ -237,7 +237,7 @@ h3 { margin: 2px 0 8px; font-size: var(--fs-lg); font-weight: 750; }
   display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px; border-radius: var(--r-pill); font-size: var(--fs-sm); font-weight: 700;
   border: 1px solid var(--line-2); background: var(--s2); color: var(--text);
 }
-button.chip { min-height: 36px; }
+button.chip { min-height: var(--tap); padding: 4px 12px; }
 .chip.warn { border-color: rgba(240,180,41,0.55); background: var(--warn-soft); color: var(--warn); }
 .chip.ok { border-color: var(--accent-line); background: var(--accent-soft); color: var(--ok); }
 
@@ -420,7 +420,7 @@ table.summary { width: 100%; border-collapse: collapse; font-size: var(--fs-md);
 .filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; padding: 10px; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .search { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; min-width: 0; background: var(--s0); border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 0 10px; color: var(--text-3); }
 .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.search input { border: 0; background: transparent; padding: 8px 0; min-height: 40px; box-shadow: none !important; font-size: var(--fs-md); }
+.search input { border: 0; background: transparent; padding: 8px 0; min-height: var(--tap); box-shadow: none !important; font-size: var(--fs-md); }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip.filter { background: var(--s2); color: var(--text-2); font-weight: 650; }
 .chip.filter.on { background: var(--accent-soft); color: var(--ok); border-color: var(--accent-line); }

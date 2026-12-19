@@ -28,3 +28,19 @@ for (const size of sizes) {
     }
   });
 }
+
+test('every visible button on the iPad is at least 44 px tall (touch target)', async ({ page }) => {
+  await mockFtcScout(page, { matches: fakeMatches() });
+  await page.goto('./');
+  const small = async () => page.evaluate(() => [...document.querySelectorAll('button')]
+    .filter((b) => b.offsetParent !== null && !b.closest('.tile-grid'))
+    .map((b) => ({ t: (b.textContent || b.getAttribute('aria-label') || '').trim().slice(0, 20), h: Math.round(b.getBoundingClientRect().height) }))
+    .filter((x) => x.h < 44));
+  for (const t of ['capture', 'board', 'pit', 'transfer', 'analysis', 'picklist', 'settings']) {
+    await page.getByTestId(`tab-${t}`).click();
+    expect(await small(), `tab ${t}`).toEqual([]);
+  }
+  await page.getByTestId('tab-capture').click();
+  await page.getByTestId('new-record').click();
+  expect(await small(), 'editor').toEqual([]);
+});
