@@ -5,7 +5,7 @@ use leptos::task::spawn_local;
 use scouting_core::codec::{decode_bundle, encode_bundle, encode_record_qr, Bundle, QrAssembler, DEFAULT_QR_MAX};
 use scouting_core::csv::{matches_from_csv, matches_to_csv, pits_to_csv};
 use scouting_core::qr::qr_data_url;
-use scouting_core::validate::is_complete;
+use scouting_core::validate::missing_required;
 use scouting_core::MatchRecord;
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
@@ -82,15 +82,28 @@ pub fn TransferView() -> impl IntoView {
                     <ul class="record-list compact">
                         {move || {
                             let code = s.settings.get().event_code;
-                            s.records.get().into_iter().filter(|r| r.event_code == code && is_complete(r)).map(|r| {
+                            // Every record of the event gets a QR, complete or not: a draft is
+                            // better passed on than lost. Incomplete ones say what they lack.
+                            s.records.get().into_iter().filter(|r| r.event_code == code).map(|r| {
                                 let label = format!("{} · {}", r.match_label, r.team_number.map(|n| n.to_string()).unwrap_or_default());
+                                let missing = missing_required(&r);
+                                let note = (!missing.is_empty()).then(|| view! {
+                                    <span class="muted small" data-testid="qr-incomplete">{format!("Incompleto: falta {}", missing.join(", "))}</span>
+                                });
                                 view! {
-                                    <li><span class="rl-main">{label}</span>
+                                    <li><span class="rl-main"><span class="rl-team">{label}</span>{note}</span>
                                     <button type="button" data-testid="show-qr" on:click=move |_| qr_for.set(Some(r.clone()))>"Mostrar QR"</button></li>
                                 }
                             }).collect_view()
                         }}
                     </ul>
+                    {move || {
+                        let code = s.settings.get().event_code;
+                        let none = !s.records.get().iter().any(|r| r.event_code == code);
+                        none.then(|| view! {
+                            <p class="muted small" data-testid="qr-empty">{format!("No hay registros de match de {code} en este iPad. Si capturaste con otro evento, cámbialo en Ajustes.")}</p>
+                        })
+                    }}
                 </div>
                 <div class="card">
                     <h3>"Recibir"</h3>

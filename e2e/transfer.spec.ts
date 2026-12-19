@@ -59,6 +59,23 @@ test('the QR modal shows a code whose payload is one of ours', async ({ page }) 
   expect(await img.getAttribute('data-payload')).toMatch(/^HA1\|[0-9a-f-]+\|1\|\d+\|/);
 });
 
+test('an incomplete record still gets a QR and says what it lacks', async ({ page }) => {
+  await mockFtcScout(page);
+  await page.goto('./');
+  await page.getByTestId('tab-transfer').click();
+  await expect(page.getByTestId('qr-empty')).toBeVisible();
+  await page.getByTestId('tab-capture').click();
+  await page.getByTestId('new-record').click();
+  await page.getByTestId('f-match_label').fill('Q5');
+  await page.getByTestId('f-team_number').fill('2694');
+  await page.getByTestId('close-editor').click();
+  await page.getByTestId('tab-transfer').click();
+  await expect(page.getByTestId('qr-empty')).toHaveCount(0);
+  await expect(page.getByTestId('qr-incomplete')).toContainText('Incompleto: falta');
+  await page.getByTestId('show-qr').click();
+  expect(await page.getByTestId('qr-image').getAttribute('data-payload')).toMatch(/^HA1\|[0-9a-f-]+\|1\|\d+\|/);
+});
+
 test('the paper template CSV imports as match records', async ({ page }) => {
   await mockFtcScout(page);
   await page.goto('./');
